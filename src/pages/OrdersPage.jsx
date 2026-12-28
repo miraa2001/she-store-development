@@ -73,6 +73,8 @@ import CommandHeader from "../components/orders/CommandHeader";
 import OrdersBottomSheet from "../components/orders/OrdersBottomSheet";
 import OrdersDrawer from "../components/orders/OrdersDrawer";
 import OrdersTab from "../components/orders/OrdersTab";
+import { WorkspaceShell, OrderPicker } from "../components/redesign/WorkspaceShell";
+import OrdersWorkspace from "../components/redesign/OrdersWorkspace";
 import OrderPurchaseTransferDialog from "../components/orders/OrderPurchaseTransferDialog";
 import PurchaseFormModal from "../components/orders/PurchaseFormModal";
 import CustomerQuickAddModal from "../components/orders/CustomerQuickAddModal";
@@ -1739,6 +1741,9 @@ export default function OrdersPage() {
     !lightbox.open &&
     !ordersMenuOpen;
 
+  const redesign = import.meta.env.DEV && import.meta.env.VITE_ENABLE_REDESIGN === "true" && activeTab === "orders";
+  const Picker = redesign ? OrderPicker : OrdersDrawer;
+  const Detail = redesign ? OrdersWorkspace : OrdersTab;
   const ordersPageClassName = [
     "orders-page",
     showMobileSpeedDial && isRahaf && ["orders", "unassigned", "abandoned"].includes(activeTab) ? "orders-page-fab-clearance" : ""
@@ -1793,7 +1798,11 @@ export default function OrdersPage() {
 
   return (
     <div className={ordersPageClassName} dir="rtl">
-      <>
+      {redesign ? (
+        <WorkspaceShell role={profile.role} tabs={allowedTabs} navigateTab={setActiveTab}
+          links={visibleNavItems} signOut={signOut} search={search} setSearch={setSearch}
+          editMode={editMode} setEditMode={setEditMode} openPicker={() => setOrdersMenuOpen(true)} />
+      ) : <>
         <div
           className={`global-overlay app-sidebar-overlay ${globalOpen ? "open" : ""}`}
           onClick={() => setGlobalOpen(false)}
@@ -1828,7 +1837,6 @@ export default function OrdersPage() {
             تسجيل الخروج
           </button>
         </aside>
-      </>
 
       <CommandHeader
         isRahaf={isRahaf}
@@ -1847,9 +1855,10 @@ export default function OrdersPage() {
         totalOrders={totalOrders}
         Icon={Icon}
       />
+      </>}
 
       {activeTab !== "instant" && activeTab !== "unassigned" && activeTab !== "abandoned" && String(search || "").trim() ? (
-        <div className="orders-header-search-results">
+        <div className={redesign ? "orders-header-search-results ss-results" : "orders-header-search-results"}>
           {headerSearchLoading ? (
             <div className="orders-search-hint workspace-loader">
               <SessionLoader label="جاري البحث عن المشتريات..." />
@@ -1877,8 +1886,8 @@ export default function OrdersPage() {
         </div>
       ) : null}
 
-      {activeTab === "orders" && !isMobile ? (
-        <OrdersDrawer
+      {activeTab === "orders" && (redesign || !isMobile) ? (
+        <Picker
           open={ordersMenuOpen}
           onClose={() => setOrdersMenuOpen(false)}
           groupedOrders={groupedOrders}
@@ -1900,7 +1909,7 @@ export default function OrdersPage() {
         />
       ) : null}
 
-      {activeTab === "orders" && isMobile ? (
+      {activeTab === "orders" && isMobile && !redesign ? (
         <OrdersBottomSheet
           open={ordersMenuOpen}
           onClose={() => setOrdersMenuOpen(false)}
@@ -1920,11 +1929,12 @@ export default function OrdersPage() {
         />
       ) : null}
 
-      <div className="workspace">
-        <section className="workspace-main">
+      <div className={redesign ? "ss-orders-body" : "workspace"}>
+        <section className={redesign ? "ss-v2" : "workspace-main"}>
           {activeTab === "orders" || (activeTab === "unassigned" && isRahaf) ? (
             <>
-              <OrdersTab
+              <Detail
+                openPicker={() => setOrdersMenuOpen(true)}
                 selectedOrder={activeTab === "unassigned" ? { id: null, name: "مشتريات غير معيّنة" } : selectedOrder}
                 isUnassigned={activeTab === "unassigned"}
                 unassignedCategory={unassignedCategory}
@@ -1996,7 +2006,7 @@ export default function OrdersPage() {
         </section>
       </div>
 
-      {showMobileSpeedDial ? (
+      {showMobileSpeedDial && !redesign ? (
         <SpeedDial actions={speedDialActions} position="bottom-right" size="large" />
       ) : null}
 
