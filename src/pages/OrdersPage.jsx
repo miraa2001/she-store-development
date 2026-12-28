@@ -1741,7 +1741,10 @@ export default function OrdersPage() {
     !lightbox.open &&
     !ordersMenuOpen;
 
-  const redesign = import.meta.env.DEV && import.meta.env.VITE_ENABLE_REDESIGN === "true" && activeTab === "orders";
+  const redesign = activeTab === "orders" && (
+    new URLSearchParams(location.search).get("redesign") === "1" ||
+    (import.meta.env.DEV && import.meta.env.VITE_ENABLE_REDESIGN === "true")
+  );
   const Picker = redesign ? OrderPicker : OrdersDrawer;
   const Detail = redesign ? OrdersWorkspace : OrdersTab;
   const ordersPageClassName = [
