@@ -34,6 +34,9 @@ export function WorkspaceShell({ role, tabs, navigateTab, links, signOut, search
   const [menu, setMenu] = useState(false);
   const input = useRef(null);
   useEffect(() => {
+    import("./workspace.css");
+  }, []);
+  useEffect(() => {
     function key(e) {
       if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector("dialog[open], [aria-modal=true]") &&
           !e.target.closest("textarea,input,select,[contenteditable]")) {
