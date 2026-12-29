@@ -30,7 +30,8 @@ export function Panel({ title, close, children, variant = "" }) {
   </dialog>;
 }
 
-export function WorkspaceShell({ role, tabs, navigateTab, links, signOut, search, setSearch, editMode, setEditMode, openPicker }) {
+export function WorkspaceShell({ role, tabs, activeTab, navigateTab, links, signOut, search, setSearch, editMode, setEditMode, openPicker }) {
+  const hint = activeTab === "customers" ? "بحث بالاسم أو الهاتف أو المدينة..." : "بحث باسم الزبون...";
   const [menu, setMenu] = useState(false);
   const input = useRef(null);
   useEffect(() => {
@@ -52,7 +53,7 @@ export function WorkspaceShell({ role, tabs, navigateTab, links, signOut, search
     <img className="logo" src={logo} alt="She Store"/>
     <label>إدارة الطلبات</label>
     {Object.entries(sections).filter(([id]) => tabs.includes(id)).map(([id,[label,Icon]]) =>
-      <button key={id} className={id === "orders" ? "active" : ""} onClick={() => { setMenu(false); navigateTab(id); }}><Icon/>{label}</button>)}
+      <button key={id} data-tab={id} aria-current={id === activeTab ? "page" : undefined} className={id === activeTab ? "active" : ""} onClick={() => { setMenu(false); navigateTab(id); }}><Icon/>{label}</button>)}
     <hr/><label>الاستلام والمالية</label>
     {links.filter(item => item.id !== "orders").map(item => {
       const Icon = item.id === "finance" ? Wallet : item.id === "homepickup" ? House : Truck;
@@ -66,9 +67,9 @@ export function WorkspaceShell({ role, tabs, navigateTab, links, signOut, search
     {menu ? <Panel title="القائمة" variant="rail" close={() => setMenu(false)}>{rail}</Panel> : rail}
     <header className="wrap">
       <IconButton icon={Menu} label="القائمة" className="mini" onClick={() => setMenu(true)}/>
-      <div className="flex crumb"><span className="dim">شي ستور</span><ChevronLeft/><b>الطلبات</b></div>
-      <label className="search flex push"><Search/><input ref={input} type="search" aria-label="بحث باسم الزبون" placeholder="بحث باسم الزبون..." value={search} onChange={e => setSearch(e.target.value)}/><kbd>/</kbd></label>
-      <button className="white picker" onClick={openPicker}><List/>الطلبيات</button>
+      <div className="flex crumb"><span className="dim">شي ستور</span><ChevronLeft/><b>{sections[activeTab][0]}</b></div>
+      <label className="search flex push"><Search/><input ref={input} type="search" aria-label={hint} placeholder={hint} value={search} onChange={e => setSearch(e.target.value)}/><kbd>/</kbd></label>
+      {activeTab === "orders" && <button className="white picker" onClick={openPicker}><List/>الطلبيات</button>}
     </header>
   </div>;
 }

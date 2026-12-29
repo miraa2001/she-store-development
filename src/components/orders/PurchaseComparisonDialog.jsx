@@ -10,7 +10,7 @@ import "./purchase-comparison.css";
 const categoryName = (value) => PURCHASE_CATEGORIES.find((c) => c.value === value)?.label || value;
 const makeGroup = (index) => ({ key: crypto.randomUUID(), category: "fast", target: "", mode: "new", orderId: "", name: `طلب مقارنة ${index + 1}` });
 
-export default function PurchaseComparisonDialog({ purchases, onClose, onSaved }) {
+export default function PurchaseComparisonDialog({ preview = false, purchases, onClose, onSaved }) {
   const [source] = useState(() => purchases.map((purchase) => ({ ...purchase })));
   const [selected, setSelected] = useState(() => new Set(source.map((p) => p.id)));
   const [choices, setChoices] = useState({});
@@ -183,6 +183,8 @@ export default function PurchaseComparisonDialog({ purchases, onClose, onSaved }
     ))}</div>;
   }
 
+  const scope = preview ? displayed : source;
+  const checkedCount = scope.filter(row => selected.has(row.id)).length;
   return <div className="comparison-backdrop">
     <section className="comparison-workspace" role="dialog" aria-modal="true" aria-labelledby="comparison-title" tabIndex={-1} ref={root}
       onKeyDown={(event) => {
@@ -205,9 +207,19 @@ export default function PurchaseComparisonDialog({ purchases, onClose, onSaved }
         {error ? <p role="alert" className="comparison-error">{error}</p> : null}
         {step === 0 ? <>
           <div className="comparison-toolbar">
-            <label className="comparison-check"><input type="checkbox" checked={source.length > 0 && selected.size === source.length}
-              ref={(node) => { if (node) node.indeterminate = selected.size > 0 && selected.size < source.length; }}
-              onChange={(event) => { setSelected(event.target.checked ? new Set(source.map((p) => p.id)) : new Set()); setPlans([]); }} /> تحديد الكل ({selected.size}/{source.length})</label>
+            <label className="comparison-check"><input type="checkbox" checked={scope.length > 0 && checkedCount === scope.length}
+              disabled={preview && !scope.length}
+              ref={(node) => { if (node) node.indeterminate = checkedCount > 0 && checkedCount < scope.length; }}
+              onChange={(event) => {
+                const next = new Set(selected);
+                for (const row of scope) {
+                  if (event.target.checked) next.add(row.id);
+                  else next.delete(row.id);
+                }
+                setSelected(next);
+                setPlans([]);
+              }} /> {preview && search.trim() ? "تحديد الظاهر" : "تحديد الكل"} ({checkedCount}/{scope.length})</label>
+            {preview && selected.size > checkedCount && <small>{selected.size - checkedCount} محددة خارج البحث</small>}
             <input type="search" aria-label="بحث في مشتريات المقارنة" placeholder="بحث باسم الزبون..." value={search} onChange={(event) => setSearch(event.target.value)} />
           </div>
           <div className="comparison-selection">{displayed.map((purchase) => {

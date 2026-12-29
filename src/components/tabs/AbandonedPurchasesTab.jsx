@@ -8,14 +8,16 @@ import { formatDateTime } from "../../lib/dateFormat";
 import { formatPickupFormValue, PICKUP_HOME } from "../../lib/pickup";
 import { searchByName } from "../../lib/search";
 import InstantPickupDialog from "../pickup/InstantPickupDialog";
+import { Panel } from "../redesign/WorkspaceShell";
 import "../orders/abandoned-purchases.css";
 
 const STATES = [{ value: "available", label: "متاح للاستلام الفوري" }, { value: "resold", label: "أعيد بيعه" }, { value: "restored", label: "معاد للطلب" }, { value: "all", label: "الكل" }];
-export default function AbandonedPurchasesTab({ search, onDialogChange, onOpenLightbox, onChanged }) {
+export default function AbandonedPurchasesTab({ preview = false, search, onDialogChange, onOpenLightbox, onChanged }) {
   const [rows, setRows] = useState([]), [loading, setLoading] = useState(true), [error, setError] = useState("");
   const [status, setStatus] = useState("available"), [revision, setRevision] = useState(0), [selected, setSelected] = useState([]);
   const [busy, setBusy] = useState(false), [reselling, setReselling] = useState(null);
   const restoreRequest = useRef(null);
+  const [review, setReview] = useState(null);
   const reload = () => setRevision(value => value + 1);
   useEffect(() => {
     let cancelled = false; setLoading(true); setError("");
@@ -29,14 +31,27 @@ export default function AbandonedPurchasesTab({ search, onDialogChange, onOpenLi
     for (const name of [ABANDONED_PURCHASES_CHANGED, INSTANT_PICKUPS_CHANGED, "focus"]) window.addEventListener(name, refresh);
     return () => { for (const name of [ABANDONED_PURCHASES_CHANGED, INSTANT_PICKUPS_CHANGED, "focus"]) window.removeEventListener(name, refresh); };
   }, []);
-  useEffect(() => { if (!reselling) return undefined; onDialogChange?.(true); return () => onDialogChange?.(false); }, [reselling, onDialogChange]);
+  useEffect(() => { if (!reselling && !review) return undefined; onDialogChange?.(true); return () => onDialogChange?.(false); }, [reselling, review, onDialogChange]);
   const visible = useMemo(() => searchByName(rows.filter(row => status === "all" || row.status === status), search,
     row => `${row.purchase_snapshot.customer_name} ${row.order_snapshot.order_name} ${row.resale?.customer_name || ""}`), [rows, status, search]);
   useEffect(() => { setSelected(previous => previous.filter(id => visible.some(row => row.id === id && row.status === "available"))); }, [visible]);
-  async function restore(ids) {
+  const available = visible.filter(row => row.status === "available");
+  const selectedVisible = preview ? available.filter(row => selected.includes(row.id)).map(row => row.id) : selected;
+  const retry = !!restoreRequest.current;
+  const reviewRows = review?.map(id => rows.find(row => row.id === id));
+  const stale = reviewRows?.some(row => !row || !available.includes(row));
+
+  async function restore(ids, confirmed = false) {
     const effectiveIds = restoreRequest.current?.ids || ids;
     if (busy || loading || !effectiveIds.length) return;
-    if (!window.confirm(`إعادة ${effectiveIds.length} مشترى إلى الطلب الأصلي؟`)) return;
+    if (preview && !confirmed) {
+      setReview([...effectiveIds]);
+      return;
+    }
+    if (preview) {
+      if (!retry && stale) return;
+      setReview(null);
+    } else if (!window.confirm(`إعادة ${effectiveIds.length} مشترى إلى الطلب الأصلي؟`)) return;
     setBusy(true); setError("");
     try {
       restoreRequest.current ||= { id: crypto.randomUUID(), ids: effectiveIds };
@@ -53,9 +68,25 @@ export default function AbandonedPurchasesTab({ search, onDialogChange, onOpenLi
       {STATES.map(item => <button key={item.value} type="button" role="tab" aria-selected={status === item.value} disabled={busy || !!restoreRequest.current}
         onClick={() => { setStatus(item.value); setSelected([]); }}>{item.label}</button>)}
     </div><span>{visible.length} مشترى</span></div>
-    {status === "available" ? <div className="abandoned-stock-bulk"><label><input type="checkbox" disabled={loading || busy || !!restoreRequest.current} checked={visible.length > 0 && selected.length === visible.length}
+    {preview && review && <div className="ss-v2">
+      <Panel title="إعادة للطلب الأصلي" close={() => setReview(null)} variant="ss-restore">
+        <p>{retry ? "إعادة محاولة العملية السابقة بنفس المشتريات" : "المشتريات المحددة"} ({review.length})</p>
+        <ul>{reviewRows.map((row,i) => <li key={review[i]}>
+          <strong>{row?.purchase_snapshot.customer_name || "غير متاح"}</strong>
+          <bdi>{row?.order_snapshot.order_name}</bdi>
+        </li>)}</ul>
+        {stale && !retry && <p role="alert">تغيّرت المشتريات المتاحة. أغلقي النافذة وراجعي التحديد.</p>}
+        <div className="flex">
+          <button className="mainbtn" disabled={busy || loading || (!retry && stale)} onClick={() => restore(review,true)}>
+            <Undo2 size={16}/>{retry ? "إعادة المحاولة" : "تأكيد الإعادة"}
+          </button>
+          <button className="white" onClick={() => setReview(null)}>إلغاء</button>
+        </div>
+      </Panel>
+    </div>}
+    {status === "available" ? <div className="abandoned-stock-bulk"><label><input type="checkbox" disabled={loading || busy || !!restoreRequest.current} checked={visible.length > 0 && selectedVisible.length === visible.length}
       onChange={event => setSelected(event.target.checked ? visible.map(row => row.id) : [])} />تحديد الكل</label>
-      <button type="button" disabled={loading || busy || (!selected.length && !restoreRequest.current)} onClick={() => restore(selected)}><Undo2 size={16} />{restoreRequest.current ? "إعادة المحاولة" : `إعادة المحدد للطلب (${selected.length})`}</button></div> : null}
+      <button type="button" disabled={loading || busy || (!selectedVisible.length && !restoreRequest.current)} onClick={() => restore(selectedVisible)}><Undo2 size={16} />{restoreRequest.current ? "إعادة المحاولة" : `إعادة المحدد للطلب (${selectedVisible.length})`}</button></div> : null}
     {error ? <p className="abandoned-error" role="alert">{error}</p> : null}
     {loading && !rows.length ? <p role="status"><LoaderCircle size={20} className="instant-pickup-spinner" />جاري التحميل...</p> : null}
     <div className="abandoned-stock-list">{visible.map(row => {
@@ -76,7 +107,7 @@ export default function AbandonedPurchasesTab({ search, onDialogChange, onOpenLi
       </article>;
     })}</div>
     {!loading && !visible.length ? <p className="abandoned-stock-empty">لا توجد مشتريات مطابقة.</p> : null}
-    {reselling ? <InstantPickupDialog title="إعادة بيع كاستلام فوري" defaultLocation={INSTANT_PICKUP_LOCATIONS.some(location => location.value === formatPickupFormValue(reselling.purchase_snapshot.pickup_point)) ? formatPickupFormValue(reselling.purchase_snapshot.pickup_point) : PICKUP_HOME}
+    {reselling ? <InstantPickupDialog preview={preview} title="إعادة بيع كاستلام فوري" defaultLocation={INSTANT_PICKUP_LOCATIONS.some(location => location.value === formatPickupFormValue(reselling.purchase_snapshot.pickup_point)) ? formatPickupFormValue(reselling.purchase_snapshot.pickup_point) : PICKUP_HOME}
       onCreate={payload => resellAbandonedPurchase(reselling.id, payload)} onClose={() => setReselling(null)} onSaved={async () => { reload(); await onChanged?.(); }} /> : null}
   </section>;
 }

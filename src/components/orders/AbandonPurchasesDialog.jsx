@@ -6,7 +6,7 @@ import { formatILS } from "../../lib/orders";
 import { setBodyScrollLock } from "../../lib/bodyScrollLock";
 import "./abandoned-purchases.css";
 
-export default function AbandonPurchasesDialog({ purchases, onClose, onSaved }) {
+export default function AbandonPurchasesDialog({ preview = false, purchases, onClose, onSaved }) {
   const eligible = useMemo(() => purchases.filter(canArchivePurchase), [purchases]);
   const [selected, setSelected] = useState(() => eligible.length === 1 ? [eligible[0].id] : []);
   const [busy, setBusy] = useState(false);
@@ -31,7 +31,7 @@ export default function AbandonPurchasesDialog({ purchases, onClose, onSaved }) 
       setError(e?.message || "تعذر نقل المشتريات للأرشيف.");
     } finally { setBusy(false); }
   }
-  return createPortal(<dialog ref={dialog} className="abandoned-dialog" dir="rtl" aria-labelledby="abandon-title"
+  return createPortal(<dialog ref={dialog} data-ss-archive={preview || undefined} className="abandoned-dialog" dir="rtl" aria-labelledby="abandon-title"
     onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
     <header><h2 id="abandon-title">نقل إلى أرشيف المتروكات</h2><button type="button" title="إغلاق" aria-label="إغلاق الأرشيف" disabled={busy} onClick={onClose}><X size={20} /></button></header>
     <form onSubmit={submit}>

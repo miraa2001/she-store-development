@@ -6,7 +6,7 @@ import { createInstantPickup, INSTANT_PICKUP_LOCATIONS } from "../../lib/instant
 import { PICKUP_HOME } from "../../lib/pickup";
 import "./instant-pickups.css";
 
-export default function InstantPickupDialog({ defaultLocation = PICKUP_HOME, onClose, onSaved, onCreate = createInstantPickup, title = "اضافة مستلم فوري" }) {
+export default function InstantPickupDialog({ preview = false, defaultLocation = PICKUP_HOME, onClose, onSaved, onCreate = createInstantPickup, title = "اضافة مستلم فوري" }) {
   const dialogRef = useRef(null);
   const requestId = useRef(crypto.randomUUID());
   const [customerName, setCustomerName] = useState("");
@@ -43,7 +43,7 @@ export default function InstantPickupDialog({ defaultLocation = PICKUP_HOME, onC
   }
 
   return createPortal(
-    <dialog ref={dialogRef} className="instant-pickup-dialog" dir="rtl" aria-labelledby="instant-pickup-title"
+    <dialog ref={dialogRef} data-directory={preview || undefined} className="instant-pickup-dialog" dir="rtl" aria-labelledby="instant-pickup-title"
       onCancel={(event) => { event.preventDefault(); if (!saving) onClose(); }}
       onClick={(event) => {
         if (saving || event.target !== event.currentTarget) return;

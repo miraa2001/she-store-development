@@ -1,0 +1,95 @@
+.ss-v2 .ss-categories, .ss-v2 .ss-pool { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.ss-v2 .ss-categories, .ss-directory .abandoned-stock-modes { background:#edeaf0; border-radius:11px; padding:4px; gap:4px; }
+.ss-v2 .ss-categories button, .ss-directory .abandoned-stock-modes button { border:0; background:transparent; color:#776e7b; padding:7px 10px; font-size:13px; }
+.ss-v2 .ss-categories button[aria-pressed=true], .ss-directory .abandoned-stock-modes button[aria-selected=true] { background:white; color:#47143f; box-shadow:0 1px 6px #35113920; }
+.ss-v2 .card .purchase-category-labels { display:flex; flex-wrap:wrap; gap:5px; margin-block:6px; }
+.ss-v2 .list:has(.purchase-category-labels) .detail { flex-wrap:wrap; }
+.ss-directory .abandoned-stock { color:inherit; padding:0; }
+.ss-directory .abandoned-stock-heading { padding:0 0 14px; border:0; }
+.ss-directory .abandoned-stock-toolbar { padding-block:0 14px; border:0; flex-wrap:wrap; }
+.ss-directory .abandoned-stock-bulk { display:flex; justify-content:space-between; flex-wrap:wrap; padding:10px 14px; border:0; border-radius:12px; background:var(--soft); margin-bottom:16px; }
+.ss-directory .abandoned-stock-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr)); gap:14px; }
+.ss-directory .abandoned-stock-item { grid-template-columns:20px minmax(0,1fr) 30%; gap:10px; padding:14px; border:1px solid var(--line); border-radius:16px; background:white; }
+.ss-directory .abandoned-stock-item:has(input:checked) { border-color:#a478a6; }
+.ss-directory .abandoned-stock-details { grid-area:1/2; overflow-wrap:anywhere; }
+.ss-directory .abandoned-stock-item:not(:has(input)) .abandoned-stock-details { grid-column:1/3; }
+.ss-directory .abandoned-stock-images { grid-area:1/3; width:100%; background:#f8f7fa; border-radius:10px; text-align:center; align-content:center; }
+.ss-directory .abandoned-stock-images button:only-child { grid-column:1/-1; }
+.ss-directory .abandoned-stock-images img { object-fit:contain; }
+.ss-directory .abandoned-stock-actions { grid-column:1/-1; border-top:1px solid var(--line); padding-top:10px; flex-wrap:wrap; }
+.ss-directory .abandoned-stock-actions button:first-child { background:var(--plum); color:white; }
+.ss-directory .abandoned-stock-status { background:var(--soft); border-radius:8px; padding:3px 8px; }
+.ss-directory .abandoned-stock-item:has(.abandoned-stock-actions) .abandoned-stock-status { background:#e1f3eb; color:#166b59; }
+.ss-directory .ss-v2 .ss-restore { width:min(440px,94vw); }
+.ss-directory .ss-restore ul { list-style:none; padding:0; max-height:48dvh; overflow:auto; }
+.ss-directory .ss-restore li { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:12px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.ss-directory .ss-restore bdi { color:var(--muted); font-size:13px; }
+.ss-directory .ss-restore [role=alert] { color:#a12b44; }
+.ss-directory .ss-restore .flex { justify-content:end; }
+
+[data-purchase-preview] .comparison-backdrop,
+[data-purchase-preview] .purchase-modal-backdrop:has(> :is(.purchase-modal-card-delete,.order-transfer-modal)) { background:#27132962; backdrop-filter:blur(4px); place-items:center; }
+[data-purchase-preview] :is(.comparison-workspace,.purchase-modal-card-delete,.order-transfer-modal), dialog[data-ss-archive] {
+  --fine:#e8e3eb; --mist:#f3eaf5; --strong:#47143f;
+  font:14px/1.6 SheAlexandria,Tahoma,sans-serif; color:#2b2130; background:white;
+  border:1px solid var(--fine); border-radius:18px; box-shadow:0 20px 68px #26122428; overflow-wrap:anywhere;
+}
+dialog[data-ss-archive]::backdrop { background:#27132962; backdrop-filter:blur(4px); }
+[data-purchase-preview] :is(.purchase-modal-card-delete,.order-transfer-modal) { width:min(520px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); }
+[data-purchase-preview] :is(.purchase-modal-card-delete,.order-transfer-modal) .purchase-modal-head { padding:14px 18px; border-color:var(--fine); }
+[data-purchase-preview] :is(.delete-confirm-body,.order-transfer-body) { min-height:0; padding:16px 18px; gap:12px; overflow:auto; }
+[data-purchase-preview] :is(.comparison-workspace,.purchase-modal-card-delete,.order-transfer-modal) :is(input:not([type=checkbox]),select) {
+  font:inherit; min-width:0; max-width:100%; border-radius:10px; border:1px solid #ded6e1; background:white; padding:8px 10px;
+}
+[data-purchase-preview] :is(.comparison-workspace,.purchase-modal-card-delete,.order-transfer-modal) button, dialog[data-ss-archive] button { font-family:inherit; border-radius:10px; }
+[data-purchase-preview] :is(.comparison-workspace,.purchase-modal-card-delete,.order-transfer-modal) .btn-primary, dialog[data-ss-archive] .primary { background:var(--strong); color:white; }
+[data-purchase-preview] .purchase-modal-card-delete .danger-btn { color:#aa2640; background:#fff0f1; }
+[data-purchase-preview] :is(.comparison-summary,.order-profit-percent-total,.delete-confirm-target) { background:var(--mist); border:0; border-radius:10px; color:var(--strong); padding:10px; }
+[data-purchase-preview] .order-transfer-list, dialog[data-ss-archive] .abandoned-select-list { border:1px solid var(--fine); border-radius:12px; overflow:auto; }
+[data-purchase-preview] .order-transfer-row, dialog[data-ss-archive] .abandoned-select-list label { padding:10px; }
+[data-purchase-preview] .order-transfer-row:has(:checked), dialog[data-ss-archive] label:has(:checked) { background:var(--mist); }
+[data-purchase-preview] .comparison-workspace { width:min(1220px,100%); min-width:0; }
+[data-purchase-preview] .comparison-heading { border:0; }
+[data-purchase-preview] .comparison-steps { padding-block:0 12px; gap:6px; border:0; }
+[data-purchase-preview] .comparison-steps button { flex:1; border:0; background:#f8f7fa; }
+[data-purchase-preview] .comparison-steps button[aria-current=step] { background:var(--strong); color:white; }
+[data-purchase-preview] .comparison-content { background:#f8f7fa; border-block:1px solid var(--fine); }
+[data-purchase-preview] :is(.comparison-toolbar,.comparison-selection,.comparison-order-config,.comparison-result-group,.comparison-leftovers) {
+  padding:12px; background:white; border:1px solid var(--fine); border-radius:12px; min-width:0;
+}
+[data-purchase-preview] .comparison-selection-row { padding:10px; border:0; border-radius:8px; }
+[data-purchase-preview] .comparison-selection-row:has(:checked) { background:#faf5fb; }
+[data-purchase-preview] .comparison-selection-row + .comparison-selection-row { margin-top:5px; }
+[data-purchase-preview] .comparison-order-config legend { background:var(--mist); border-radius:7px; padding:3px 9px; }
+[data-purchase-preview] .comparison-results { gap:12px; }
+[data-purchase-preview] .comparison-alternatives button { flex:1 1 165px; text-align:right; min-width:0; }
+[data-purchase-preview] .comparison-result-group select { max-width:100%; }
+[data-purchase-preview] .comparison-summary { margin-block:12px; }
+[data-purchase-preview] .comparison-alternatives button[aria-selected=true] { color:white; background:var(--strong); }
+[data-purchase-preview] .comparison-result-group dl { background:#faf8fb; padding:10px; border-radius:8px; }
+[data-purchase-preview] .comparison-footer { border:0; }
+[data-purchase-preview] :is(.comparison-workspace,.purchase-modal-card-delete,.order-transfer-modal) :focus-visible, dialog[data-ss-archive] :focus-visible { outline:2px solid #98659e; outline-offset:2px; }
+@media(max-width:900px) {
+  [data-purchase-preview] .comparison-order-config { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ss-v2 .tools:has(.ss-categories) .ss-categories { order:5; width:100%; margin:0; }
+  .ss-v2 .tools:has(.ss-categories) .switch { margin-inline-start:auto; }
+  .ss-v2 .ss-categories button { flex:1; }
+}
+@media(max-width:650px) {
+  .ss-v2 .ss-pool h1 { font-size:19px; }
+  .ss-v2 .ss-pool .brand { width:36px; height:36px; }
+  .ss-v2 .ss-pool button:not(.mainbtn) { padding:7px 9px; font-size:12px; }
+  .ss-v2 .ss-categories button { font-size:12px; padding:6px; }
+  .ss-directory .abandoned-stock-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
+  .ss-directory .abandoned-stock-modes button { font-size:11px; }
+  [data-purchase-preview] .comparison-backdrop { padding:5px; }
+  [data-purchase-preview] .comparison-workspace { height:calc(100dvh - 10px); }
+  [data-purchase-preview] .comparison-steps { padding:0 8px 8px; }
+  [data-purchase-preview] .comparison-steps button { min-width:0; white-space:normal; padding:6px 3px; font-size:11px; }
+  [data-purchase-preview] :is(.comparison-content,.comparison-footer,.comparison-heading) { padding:10px; }
+  [data-purchase-preview] :is(.comparison-selection-row,.comparison-order-config,.comparison-item) { grid-template-columns:1fr; gap:6px; }
+  [data-purchase-preview] .comparison-footer, [data-purchase-preview] .comparison-footer-actions { flex-wrap:wrap; gap:5px; }
+  [data-purchase-preview] .comparison-alternatives { display:grid; grid-template-columns:1fr; gap:6px; }
+  [data-purchase-preview] .comparison-alternatives button { display:flex; align-items:center; justify-content:space-between; padding:9px; font-size:12px; }
+  [data-purchase-preview] .comparison-alternatives span { font-size:11px; }
+}

@@ -6,6 +6,7 @@ import SessionLoader from "../common/SessionLoader";
 import { formatPickupDisplayLabel } from "../../lib/pickup";
 
 export default function CustomersTab({
+  preview = false,
   customerSearch,
   setCustomerSearch,
   customers,
@@ -30,6 +31,7 @@ export default function CustomersTab({
   editingPickupOptions
 }) {
   const [openCustomerMenuId, setOpenCustomerMenuId] = useState("");
+  const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     const onDocClick = (event) => {
@@ -51,22 +53,25 @@ export default function CustomersTab({
       <div className="order-detail-header">
         <div>
           <h2>العملاء</h2>
-          <p>{isRahaf ? "إدارة بيانات العملاء (إضافة، تعديل، حذف)." : "عرض بيانات العملاء فقط."}</p>
+          {!preview && <p>{isRahaf ? "إدارة بيانات العملاء (إضافة، تعديل، حذف)." : "عرض بيانات العملاء فقط."}</p>}
         </div>
 
         <div className="order-detail-actions">
-          <input
+          {!preview && <input
             className="purchase-search"
             value={customerSearch}
             onChange={(event) => setCustomerSearch(event.target.value)}
             placeholder="بحث بالاسم أو الهاتف أو المدينة..."
-          />
+          />}
+          {preview && customerSearch.trim() && <span role="status">نتائج البحث: {filteredCustomers.length}</span>}
           <span className="status-chip pending">الإجمالي: {customers.length}</span>
+          {preview && isRahaf && <button className="ss-new-contact" type="button" aria-expanded={creating}
+            disabled={customerFormSaving} onClick={() => setCreating(!creating)}>{creating ? "إغلاق النموذج" : "+ إضافة عميل"}</button>}
         </div>
       </div>
 
       <div className={`customer-layout ${isRahaf ? "" : "customer-layout-readonly"}`.trim()}>
-        {isRahaf ? (
+        {isRahaf && (!preview || creating) ? (
           <form className="customer-form-card" onSubmit={handleCreateCustomer}>
             <h3>إضافة عميل</h3>
 
@@ -157,7 +162,7 @@ export default function CustomersTab({
                 const isMenuOpen = String(openCustomerMenuId) === String(customer.id);
 
                 return (
-                  <article key={customer.id} className="customer-item-card">
+                  <article key={customer.id} className="customer-item-card" data-editing={preview && isEditing || undefined}>
                     {isEditing && form && isRahaf ? (
                       <>
                         <div className="customer-item-head">
@@ -231,8 +236,9 @@ export default function CustomersTab({
                       <>
                         <div className="customer-item-head">
                           <div>
+                            {preview && <span className="ss-initial" aria-hidden="true">{customer.name?.trim()[0]}</span>}
                             <h4>{customer.name || "—"}</h4>
-                            <p>{customer.phone || "—"}</p>
+                            <p dir={preview ? "ltr" : undefined}>{customer.phone || "—"}</p>
                           </div>
                           <span className="status-chip completed">{customer.city || "—"}</span>
                         </div>

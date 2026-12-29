@@ -1743,11 +1743,13 @@ export default function OrdersPage() {
 
   const preview = new URLSearchParams(location.search).get("redesign") === "1" ||
     (import.meta.env.DEV && import.meta.env.VITE_ENABLE_REDESIGN === "true");
-  const redesign = preview && activeTab === "orders";
+  const redesign = preview && allowedTabs.includes(activeTab);
   useEffect(() => {
     if (preview) {
       import("../components/redesign/workspace.css");
       import("../components/redesign/purchase.css");
+      import("../components/redesign/directory.css");
+      import("../components/redesign/management.css");
     }
   }, [preview]);
   const Picker = redesign ? OrderPicker : OrdersDrawer;
@@ -1807,8 +1809,9 @@ export default function OrdersPage() {
   return (
     <div className={ordersPageClassName} dir="rtl" data-purchase-preview={preview || undefined}>
       {redesign ? (
-        <WorkspaceShell role={profile.role} tabs={allowedTabs} navigateTab={setActiveTab}
-          links={visibleNavItems} signOut={signOut} search={search} setSearch={setSearch}
+        <WorkspaceShell role={profile.role} tabs={allowedTabs} activeTab={activeTab} navigateTab={setActiveTab}
+          links={visibleNavItems} signOut={signOut} search={activeTab === "customers" ? customerSearch : search}
+          setSearch={activeTab === "customers" ? setCustomerSearch : setSearch}
           editMode={editMode} setEditMode={setEditMode} openPicker={() => setOrdersMenuOpen(true)} />
       ) : <>
         <div
@@ -1865,7 +1868,7 @@ export default function OrdersPage() {
       />
       </>}
 
-      {activeTab !== "instant" && activeTab !== "unassigned" && activeTab !== "abandoned" && String(search || "").trim() ? (
+      {!(redesign && activeTab === "customers") && activeTab !== "instant" && activeTab !== "unassigned" && activeTab !== "abandoned" && String(search || "").trim() ? (
         <div className={redesign ? "orders-header-search-results ss-results" : "orders-header-search-results"}>
           {headerSearchLoading ? (
             <div className="orders-search-hint workspace-loader">
@@ -1938,7 +1941,7 @@ export default function OrdersPage() {
       ) : null}
 
       <div className={redesign ? "ss-orders-body" : "workspace"}>
-        <section className={redesign ? "ss-v2" : "workspace-main"}>
+        <section className={redesign ? (["orders", "unassigned"].includes(activeTab) ? "ss-v2" : "ss-directory") : "workspace-main"}>
           {activeTab === "orders" || (activeTab === "unassigned" && isRahaf) ? (
             <>
               <Detail
@@ -1958,8 +1961,11 @@ export default function OrdersPage() {
                 onUpdateOrderStatus={handleUpdateOrderStatus}
                 onOpenAddModal={openAddModal}
                 onOpenOrderSettings={openOrderSettingsDialog}
-                onOpenOrderTransfer={() => setOrderTransferDialog(activeTab === "unassigned" ? { id: null, name: "مشتريات غير معيّنة" } : selectedOrder)}
-                onOpenComparison={() => { if (isRahaf) setComparisonOpen(true); }}
+                onOpenOrderTransfer={(scope) => setOrderTransferDialog({
+                  ...(activeTab === "unassigned" ? { id: null, name: "مشتريات غير معيّنة" } : selectedOrder),
+                  scope: redesign && Array.isArray(scope) ? scope : null
+                })}
+                onOpenComparison={(scope) => { if (isRahaf) setComparisonOpen(redesign && Array.isArray(scope) ? scope : true); }}
                 onArchivePurchases={rows => { if (isRahaf) { setMenuPurchaseId(""); setAbandonCandidates(rows); } }}
                 customersError={customersError}
                 purchasesLoading={purchasesLoading}
@@ -1981,6 +1987,7 @@ export default function OrdersPage() {
             </>
           ) : activeTab === "customers" ? (
             <CustomersTab
+              preview={redesign}
               customerSearch={customerSearch}
               setCustomerSearch={setCustomerSearch}
               customers={customers}
@@ -2007,7 +2014,7 @@ export default function OrdersPage() {
           ) : activeTab === "instant" ? (
             <InstantPickupsTab role={profile.role} search={search} onAdd={openInstantPickup} onDialogChange={setInstantTabDialogOpen} />
           ) : activeTab === "abandoned" && isRahaf ? (
-            <AbandonedPurchasesTab search={search} onDialogChange={setInstantTabDialogOpen}
+            <AbandonedPurchasesTab preview={redesign} search={search} onDialogChange={setInstantTabDialogOpen}
               onOpenLightbox={(images, index, title) => setLightbox({ open: true, images, index, title })}
               onChanged={async () => { await refreshOrders(selectedOrderId); }} />
           ) : null}
@@ -2019,7 +2026,7 @@ export default function OrdersPage() {
       ) : null}
 
       {instantPickupOpen && isRahaf ? (
-        <InstantPickupDialog onClose={() => setInstantPickupOpen(false)} onSaved={() => setToast({ type: "success", text: "تمت إضافة المستلم الفوري." })} />
+        <InstantPickupDialog preview={redesign} onClose={() => setInstantPickupOpen(false)} onSaved={() => setToast({ type: "success", text: "تمت إضافة المستلم الفوري." })} />
       ) : null}
 
       <PurchaseFormModal
@@ -2429,7 +2436,7 @@ export default function OrdersPage() {
 
       {comparisonOpen && isRahaf ? (
         <Suspense fallback={<div className="purchase-modal-backdrop"><SessionLoader /></div>}>
-          <PurchaseComparisonDialog purchases={purchases} onClose={(reload) => {
+          <PurchaseComparisonDialog preview={redesign} purchases={Array.isArray(comparisonOpen) ? comparisonOpen : purchases} onClose={(reload) => {
             setComparisonOpen(false);
             if (reload) { refreshPurchases(null, true); refreshOrders(selectedOrderId); }
           }} onSaved={async (result) => {
@@ -2444,7 +2451,7 @@ export default function OrdersPage() {
         <OrderPurchaseTransferDialog
           order={orderTransferDialog}
           orders={orders}
-          purchases={purchases}
+          purchases={orderTransferDialog.scope ?? purchases}
           onClose={() => setOrderTransferDialog(null)}
           onSaved={async () => {
             await refreshPurchases(activeTab === "unassigned" ? null : selectedOrderId, activeTab === "unassigned");
@@ -2454,7 +2461,7 @@ export default function OrdersPage() {
           }}
         />
       ) : null}
-      {abandonCandidates && isRahaf ? <AbandonPurchasesDialog purchases={abandonCandidates} onClose={() => setAbandonCandidates(null)}
+      {abandonCandidates && isRahaf ? <AbandonPurchasesDialog preview={redesign} purchases={abandonCandidates} onClose={() => setAbandonCandidates(null)}
         onSaved={async () => {
           await refreshPurchases(selectedOrderId); await refreshOrders(selectedOrderId);
           setToast({ type: "success", quick: true, text: "تم نقل المشتريات لأرشيف المتروكات بدون تغيير المالية" });
