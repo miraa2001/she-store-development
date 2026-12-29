@@ -51,6 +51,7 @@ function toEditedFileName(name) {
 }
 
 export default function ImageAnnotatorModal({
+  preview = false,
   open,
   file,
   onCancel,
@@ -827,7 +828,7 @@ export default function ImageAnnotatorModal({
         onPointerDown={(event) => event.stopPropagation()}
       >
         <div className="annotator-header">
-          <h3>Edit image</h3>
+          <h3>{preview ? "تعديل الصورة" : "Edit image"}</h3>
           <button type="button" className="close-btn" onClick={closeHandler} disabled={disabled || saving || applyingCrop}>
             X
           </button>
@@ -939,7 +940,7 @@ export default function ImageAnnotatorModal({
         </div>
 
         <div className="annotator-canvas-container">
-          {isLoading ? <div className="loading-indicator">Loading...</div> : null}
+          {isLoading ? <div className="loading-indicator">{preview ? "جارٍ التحميل..." : "Loading..."}</div> : null}
           {loadError ? (
             <div className="error-indicator">
               Error: {loadError}
@@ -968,7 +969,7 @@ export default function ImageAnnotatorModal({
             onClick={closeHandler}
             disabled={isLoading || saving || disabled || applyingCrop}
           >
-            Cancel
+            {preview ? "إلغاء" : "Cancel"}
           </button>
           <button
             type="button"
@@ -976,7 +977,7 @@ export default function ImageAnnotatorModal({
             onClick={handleSave}
             disabled={isLoading || Boolean(loadError) || saving || disabled || applyingCrop}
           >
-            {saving ? "Saving..." : "Save"}
+            {preview ? (saving ? "جارٍ الحفظ..." : "حفظ الصورة") : (saving ? "Saving..." : "Save")}
           </button>
         </div>
       </div>

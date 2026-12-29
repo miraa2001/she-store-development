@@ -2,9 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Archive, Layers, Users, Bolt, Truck, Wallet, Package, House, Menu, Search, ChevronLeft, List, LogOut, X, Plus, Pencil, Trash2, Images } from "lucide-react";
 import { getRoleLabel } from "../../lib/navigation";
 import logo from "../../assets/She Store Logo - Upscaled.png";
-if (import.meta.env.DEV && import.meta.env.VITE_ENABLE_REDESIGN === "true") {
-  import("./workspace.css");
-}
 
 const sections = {
   orders: ["الطلبات", Package], unassigned: ["مشتريات غير معيّنة", Layers],

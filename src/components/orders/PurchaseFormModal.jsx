@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Stepper, { Step } from "../common/Stepper";
+import { Sparkles, Trash2, Pencil, UserPlus, Search, Plus } from "lucide-react";
+import PurchaseComposer from "../redesign/PurchaseComposer";
 import FileUploadDropzone from "../common/FileUploadDropzone";
 import ImageAnnotatorModal from "../common/ImageAnnotatorModal";
 import LightboxModal from "./LightboxModal";
 import { PURCHASE_CATEGORIES, normalizePurchaseCategories } from "../../lib/purchaseCategories";
 
 export default function PurchaseFormModal({
+  preview = false,
+  quickCustomerOpen,
   open,
   formMode,
   formState,
@@ -36,6 +40,7 @@ export default function PurchaseFormModal({
 }) {
   const [customerSearch, setCustomerSearch] = useState("");
   const [customerPicked, setCustomerPicked] = useState(false);
+  const changingCustomer = useRef(false);
   const [imageEditor, setImageEditor] = useState({ open: false, index: -1, file: null });
   const [previewLightbox, setPreviewLightbox] = useState({ open: false, images: [], index: 0, title: "" });
   const previewImage = null;
@@ -43,7 +48,8 @@ export default function PurchaseFormModal({
 
   useEffect(() => {
     if (!open) return;
-    setCustomerSearch(formState.customerName || "");
+    if (!changingCustomer.current || formState.customerId) setCustomerSearch(formState.customerName || "");
+    changingCustomer.current = false;
     setCustomerPicked(Boolean(formState.customerId && formState.customerName));
     setPreviewLightbox({ open: false, images: [], index: 0, title: "" });
   }, [open, formState.customerId, formState.customerName]);
@@ -113,7 +119,7 @@ export default function PurchaseFormModal({
         </fieldset>
       ) : null}
       <label className="customer-field-full">
-        <span>اسم الزبون (بحث)</span>
+        <span>{preview ? <><Search size={15}/> اسم الزبون</> : "اسم الزبون (بحث)"}</span>
         <input
           type="text"
           value={customerSearch}
@@ -123,6 +129,10 @@ export default function PurchaseFormModal({
             const nextValue = event.target.value;
             setCustomerSearch(nextValue);
             if (customerPicked) {
+              if (preview) {
+                changingCustomer.current = true;
+                onCustomerChange("");
+              }
               setCustomerPicked(false);
             }
           }}
@@ -164,7 +174,7 @@ export default function PurchaseFormModal({
               </div>
             )
           ) : (
-            <div className="customer-search-empty">
+            <div className="customer-search-empty" hidden={preview}>
               {"\u0627\u0628\u062F\u0626\u064A \u0628\u0643\u062A\u0627\u0628\u0629 \u0627\u0633\u0645 \u0627\u0644\u0632\u0628\u0648\u0646 \u0644\u0639\u0631\u0636 \u0627\u0644\u0646\u062A\u0627\u0626\u062C."}
             </div>
           )}
@@ -174,12 +184,12 @@ export default function PurchaseFormModal({
             className="customer-add-btn"
             onClick={() => onOpenAddCustomerModal?.(customerSearch)}
             disabled={formSaving}
-          >{"+ \u0625\u0636\u0627\u0641\u0629 \u0632\u0628\u0648\u0646 \u062C\u062F\u064A\u062F"}</button>
+          >{preview ? <><UserPlus size={16}/> إضافة زبون جديد</> : "+ إضافة زبون جديد"}</button>
         </div>
       )}
 
       <label>
-        <span>الزبون</span>
+        <span>{preview ? "قائمة العملاء" : "الزبون"}</span>
         <select
           value={formState.customerId}
           onChange={(event) => {
@@ -214,7 +224,7 @@ export default function PurchaseFormModal({
       </label>
 
       <label>
-        <span>السعر</span>
+        <span>{preview ? "السعر الأصلي (₪)" : "السعر"}</span>
         <input
           type="number"
           step="0.01"
@@ -233,7 +243,7 @@ export default function PurchaseFormModal({
       </label>
 
       <label>
-        <span>المدفوع</span>
+        <span>{preview ? "المتفق عليه (₪)" : "المدفوع"}</span>
         <input
           type="number"
           step="0.01"
@@ -280,28 +290,33 @@ export default function PurchaseFormModal({
         <strong>روابط السلة</strong>
         <div className="row-inline">
           <button type="button" className="btn-ghost-light" onClick={onAddLinkInput} disabled={formSaving}>
-            + رابط
+            {preview ? <><Plus size={16}/> إضافة رابط</> : "+ رابط"}
           </button>
-          <button
+          {!preview && <button
             type="button"
             className="btn-ghost-light"
             onClick={onRemoveLinkInput}
             disabled={formSaving || formState.links.length <= 1}
           >
             − رابط
-          </button>
+          </button>}
         </div>
       </div>
 
       <div className="modal-links-grid">
         {formState.links.map((link, index) => (
+          <div key={`form-link-${index}`} style={preview ? undefined : {display:"contents"}} className="pc-link">
           <input
-            key={`form-link-${index}`}
+            dir={preview ? "ltr" : undefined}
+            aria-label={`رابط ${index + 1}`}
             value={link}
             onChange={(event) => onUpdateLinkValue(index, event.target.value)}
             placeholder={`رابط ${index + 1}`}
             disabled={formSaving}
           />
+          {preview && <button type="button" aria-label={`حذف الرابط ${index+1}`} disabled={formSaving}
+            onClick={() => onUpdateForm({links:formState.links.length === 1 ? [""] : formState.links.filter((_,i) => i !== index)})}><Trash2 size={16}/></button>}
+          </div>
         ))}
       </div>
     </>
@@ -311,7 +326,7 @@ export default function PurchaseFormModal({
     <div className="modal-images-wrap">
       <div className="modal-images-head">
         <strong>
-          الصور ({formState.newFiles.length}/{maxImages})
+          الصور ({formState.newFiles.length + (preview ? formState.existingImages.length - formState.removeImageIds.length : 0)}/{maxImages})
         </strong>
         <div className="modal-images-actions">
           <button
@@ -320,13 +335,14 @@ export default function PurchaseFormModal({
             onClick={onAnalyzeWithGemini}
             disabled={formSaving || formAiRunning}
           >
-            {formAiRunning ? "جاري التحليل..." : "تحليل المجموع"}
+            {preview && <Sparkles size={16}/>}{formAiRunning ? "جاري التحليل..." : preview ? "حساب السعر بالذكاء الاصطناعي" : "تحليل المجموع"}
           </button>
         </div>
       </div>
 
       <FileUploadDropzone
-        disabled={formSaving || formAiRunning}
+        preview={preview}
+        disabled={formSaving || formAiRunning || (preview && (imageEditor.open || previewLightbox.open))}
         onFilesSelected={onAddNewImages}
         currentCount={formState.newFiles.length}
         maxImages={maxImages}
@@ -379,16 +395,18 @@ export default function PurchaseFormModal({
                 <button
                   type="button"
                   onClick={() => openImageEditor(index)}
+                  aria-label={preview ? "تعديل الصورة" : undefined}
                   disabled={formSaving || formAiRunning}
                 >
-                  تعديل
+                  {preview ? <Pencil size={16} aria-label="تعديل الصورة"/> : "تعديل"}
                 </button>
                 <button
                   type="button"
                   onClick={() => onRemoveNewImage(index)}
+                  aria-label={preview ? "حذف الصورة" : undefined}
                   disabled={formSaving || formAiRunning}
                 >
-                  حذف
+                  {preview ? <Trash2 size={16} aria-label="حذف الصورة"/> : "حذف"}
                 </button>
               </div>
             </div>
@@ -399,7 +417,12 @@ export default function PurchaseFormModal({
   );
 
   return (
-    <div className="purchase-modal-backdrop">
+    <div className={preview ? "purchase-modal-backdrop pc-overlay" : "purchase-modal-backdrop"}>
+      {preview ? <PurchaseComposer add={isAddMode} state={formState} details={detailsFields}
+        notes={<>{noteField}{linksSection}</>} images={imagesSection} previews={newFilePreviews}
+        onPreview={openImagePreview} onSubmit={onSubmit} onClose={onClose}
+        saving={formSaving} analyzing={formAiRunning} ai={formAiStatus} progress={formUploadProgress}
+        error={formError} nested={quickCustomerOpen || imageEditor.open || previewLightbox.open}/> :
       <div className="purchase-modal-card" onClick={(event) => event.stopPropagation()}>
         <div className="purchase-modal-head">
           <h3>{isAddMode ? "إضافة مشترى" : "تعديل المشترى"}</h3>
@@ -467,7 +490,7 @@ export default function PurchaseFormModal({
             </div>
           </form>
         )}
-      </div>
+      </div>}
 
       {previewImage ? (
         <div className="purchase-modal-backdrop image-preview-backdrop" onClick={() => setPreviewImage(null)}>
@@ -494,6 +517,7 @@ export default function PurchaseFormModal({
       />
 
       <ImageAnnotatorModal
+        preview={preview}
         open={imageEditor.open}
         file={imageEditor.file}
         onClose={closeImageEditor}

@@ -1,4 +1,5 @@
 export default function CustomerQuickAddModal({
+  preview = false,
   open,
   form,
   saving,
@@ -18,11 +19,12 @@ export default function CustomerQuickAddModal({
   };
 
   return (
-    <div className="purchase-modal-backdrop" onClick={closeSafely}>
+    <div className={preview ? "purchase-modal-backdrop pc-overlay pc-customer" : "purchase-modal-backdrop"} onClick={closeSafely}
+      role={preview ? "dialog" : undefined} aria-modal={preview || undefined} aria-label={preview ? "إضافة زبون جديد" : undefined}>
       <div className="purchase-modal-card purchase-modal-card-customer" onClick={(event) => event.stopPropagation()}>
         <div className="purchase-modal-head">
           <h3>إضافة زبون جديد</h3>
-          <button type="button" className="icon-btn tiny" onClick={closeSafely}>
+          <button type="button" className="icon-btn tiny" aria-label="إغلاق" onClick={closeSafely}>
             <Icon name="close" className="icon" />
           </button>
         </div>

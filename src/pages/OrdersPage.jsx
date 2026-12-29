@@ -1741,7 +1741,15 @@ export default function OrdersPage() {
     !lightbox.open &&
     !ordersMenuOpen;
 
-  const redesign = import.meta.env.DEV && import.meta.env.VITE_ENABLE_REDESIGN === "true" && activeTab === "orders";
+  const preview = new URLSearchParams(location.search).get("redesign") === "1" ||
+    (import.meta.env.DEV && import.meta.env.VITE_ENABLE_REDESIGN === "true");
+  const redesign = preview && activeTab === "orders";
+  useEffect(() => {
+    if (preview) {
+      import("../components/redesign/workspace.css");
+      import("../components/redesign/purchase.css");
+    }
+  }, [preview]);
   const Picker = redesign ? OrderPicker : OrdersDrawer;
   const Detail = redesign ? OrdersWorkspace : OrdersTab;
   const ordersPageClassName = [
@@ -1797,7 +1805,7 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className={ordersPageClassName} dir="rtl">
+    <div className={ordersPageClassName} dir="rtl" data-purchase-preview={preview || undefined}>
       {redesign ? (
         <WorkspaceShell role={profile.role} tabs={allowedTabs} navigateTab={setActiveTab}
           links={visibleNavItems} signOut={signOut} search={search} setSearch={setSearch}
@@ -2015,6 +2023,8 @@ export default function OrdersPage() {
       ) : null}
 
       <PurchaseFormModal
+        preview={preview}
+        quickCustomerOpen={quickCustomerOpen}
         open={formOpen}
         formMode={formMode}
         formState={formState}
@@ -2045,6 +2055,7 @@ export default function OrdersPage() {
       />
 
       <CustomerQuickAddModal
+        preview={preview}
         open={quickCustomerOpen}
         form={quickCustomerForm}
         saving={quickCustomerSaving}

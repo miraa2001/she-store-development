@@ -1,5 +1,6 @@
 ﻿import { useEffect, useId, useState } from "react";
 import styled from "styled-components";
+import { ImagePlus, Images } from "lucide-react";
 
 function extractImageFiles(dataTransfer) {
   if (!dataTransfer?.items?.length) return [];
@@ -11,6 +12,7 @@ function extractImageFiles(dataTransfer) {
 }
 
 export default function FileUploadDropzone({
+  preview = false,
   disabled = false,
   onFilesSelected,
   currentCount = 0,
@@ -68,6 +70,11 @@ export default function FileUploadDropzone({
             disabled={disabled}
           />
           <label className="file-label" htmlFor={inputId}>
+            {preview ? <>
+              <span className="pc-stack"><Images/><ImagePlus/></span>
+              <span>اختاري الصور أو اسحبيها هنا</span>
+              <small>يدعم لصق الصور من الحافظة</small>
+            </> : <>
             <i className="upload-icon" aria-hidden="true">
               📁
             </i>
@@ -75,6 +82,7 @@ export default function FileUploadDropzone({
             <small>
               أو الصقي الصور مباشرة (Ctrl+V) — {currentCount}/{maxImages}
             </small>
+            </>}
           </label>
         </div>
       </div>
