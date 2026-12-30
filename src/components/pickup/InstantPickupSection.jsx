@@ -1,3 +1,4 @@
+import PickupTable, { useCollectionReview } from "../redesign/PickupTable";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRightLeft, Banknote, LoaderCircle, RefreshCw, Trash2, UserPlus } from "lucide-react";
 import { formatDateTime } from "../../lib/dateFormat";
@@ -14,7 +15,8 @@ const pickupDate = (value) => new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Hebron", day: "numeric", month: "numeric", year: "numeric"
 }).format(new Date(value));
 
-export default function InstantPickupSection({ pickupPoint, role, title = "", search = "", showCreateAction = true, onDialogChange }) {
+export default function InstantPickupSection({ preview = false, onPaymentBusy, pickupPoint, role, title = "", search = "", showCreateAction = true, onDialogChange }) {
+  const [review, dialog] = useCollectionReview();
   const isRahaf = role === "rahaf";
   const namedSection = isRahaf || role === "reem";
   const [rows, setRows] = useState([]);
@@ -24,6 +26,12 @@ export default function InstantPickupSection({ pickupPoint, role, title = "", se
   const [showCollected, setShowCollected] = useState(false);
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState("");
+  const [paymentBusy, setPaymentBusy] = useState(false);
+  useEffect(() => {
+    if (!onPaymentBusy || (!busy && !paymentBusy)) return;
+    onPaymentBusy(true);
+    return () => onPaymentBusy(false);
+  }, [busy, paymentBusy, onPaymentBusy]);
   const [transfer, setTransfer] = useState(null);
   const dialogOpen = creating || !!transfer;
 
@@ -83,7 +91,9 @@ export default function InstantPickupSection({ pickupPoint, role, title = "", se
     const pending = items.filter(canCollectPayment);
     if (!pending.length || busy || loading) return;
     const total = pending.reduce((sum, row) => sum + collectibleAmount(row), 0);
-    if (!window.confirm(`تأكيد تحصيل ${formatILS(total)} ₪؟`)) return;
+    if (preview) {
+      if (!await review(pending,total)) return;
+    } else if (!window.confirm(`تأكيد تحصيل ${formatILS(total)} ₪؟`)) return;
     setBusy("collect");
     setError("");
     try { await collectInstantPickups(pending.map((row) => row.id)); }
@@ -101,27 +111,31 @@ export default function InstantPickupSection({ pickupPoint, role, title = "", se
     finally { setBusy(""); }
   }
 
-  if (!namedSection && !rows.length && !error) return null;
+  if (!namedSection && !rows.length && !error) return preview ? <p className="ops-empty">{loading?"جاري التحميل…":"لا توجد مشتريات"}</p> : null;
   return (
     <section className="instant-pickup-section" aria-label={title || (namedSection ? "استلام فوري" : "المشتريات")} aria-busy={loading}>
       {error ? <div className="instant-pickup-error" role="alert">{error}</div> : null}
+      {dialog}
+      {preview && !groups.length && <p className="ops-empty">لا توجد مشتريات</p>}
       {groups.map((group) => (
         <div key={group.id} className="instant-pickup-group">
           <div className="instant-pickup-section-head">
             <h3>{group.label} <small>{group.rows.length}</small></h3>
             <div className="instant-pickup-tools">
               {namedSection ? <div className="instant-pickup-modes" role="group" aria-label="حالة التحصيل">
-                <button type="button" aria-pressed={!showCollected} onClick={() => setShowCollected(false)} disabled={!!busy}>بانتظار التحصيل</button>
-                <button type="button" aria-pressed={showCollected} onClick={() => setShowCollected(true)} disabled={!!busy}>محصّل</button>
+                <button type="button" aria-pressed={!showCollected} onClick={() => setShowCollected(false)} disabled={paymentBusy || !!busy}>بانتظار التحصيل</button>
+                <button type="button" aria-pressed={showCollected} onClick={() => setShowCollected(true)} disabled={paymentBusy || !!busy}>محصّل</button>
               </div> : null}
-              {isRahaf && showCreateAction ? <button type="button" className="instant-pickup-command" onClick={() => setCreating(true)} disabled={!!busy}><UserPlus size={16} />اضافة مستلم فوري</button> : null}
-              <button type="button" className="instant-pickup-icon-btn" title="تحديث" aria-label="تحديث المشتريات" disabled={loading || !!busy} onClick={() => setRevision((value) => value + 1)}>
+              {isRahaf && showCreateAction ? <button type="button" className="instant-pickup-command" onClick={() => setCreating(true)} disabled={paymentBusy || !!busy}><UserPlus size={16} />اضافة مستلم فوري</button> : null}
+              <button type="button" className="instant-pickup-icon-btn" title="تحديث" aria-label="تحديث المشتريات" disabled={paymentBusy || loading || !!busy} onClick={() => setRevision((value) => value + 1)}>
                 {loading ? <LoaderCircle size={18} className="instant-pickup-spinner" /> : <RefreshCw size={18} />}
               </button>
-              {isRahaf && !showCollected ? <button type="button" className="instant-pickup-command" onClick={() => collect(group.rows)} disabled={loading || !!busy || !group.rows.some(canCollectPayment)}><Banknote size={18} />تحصيل الكل</button> : null}
+              {isRahaf && !showCollected ? <button type="button" className="instant-pickup-command" onClick={() => collect(group.rows)} disabled={paymentBusy || loading || !!busy || !group.rows.some(canCollectPayment)}><Banknote size={18} />تحصيل الكل</button> : null}
             </div>
           </div>
           <div className="instant-pickup-total">المبلغ للتحصيل: <b>{formatILS(group.rows.reduce((sum, row) => sum + collectibleAmount(row), 0))} ₪</b></div>
+          {preview ? loading ? <p role="status">جاري التحميل…</p> : <PickupTable onPaying={setPaymentBusy} paying={paymentBusy} rows={group.rows} role={role} instant dates
+            saved={()=>setRevision(value=>value+1)} collect={collect} busy={!!busy || loading} transfer={setTransfer} remove={remove}/> : <>
           <OutstandingPaymentsSection rows={group.rows} role={role} instant onSaved={() => setRevision((value) => value + 1)} />
           <div className="instant-pickup-scroll" tabIndex={0} role="region" aria-label={group.label}>
             <table className={`instant-pickup-table ${isRahaf ? "has-actions" : ""}`}>
@@ -141,9 +155,10 @@ export default function InstantPickupSection({ pickupPoint, role, title = "", se
               {!group.rows.length ? <tr><td colSpan={isRahaf ? 6 : 5}>{loading ? "جاري التحميل..." : "لا توجد مشتريات"}</td></tr> : null}</tbody>
             </table>
           </div>
+          </>}
         </div>
       ))}
-      {creating ? <InstantPickupDialog defaultLocation={pickupPoint} onClose={() => setCreating(false)} /> : null}
+      {creating ? <InstantPickupDialog preview={preview} defaultLocation={pickupPoint} onClose={() => setCreating(false)} /> : null}
       <PickupTransferDialog purchase={transfer} saving={!!busy} onClose={() => { if (!busy) setTransfer(null); }} onTransfer={(destination) => transferPurchase(transfer.id, destination)} />
     </section>
   );

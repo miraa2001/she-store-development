@@ -1,3 +1,5 @@
+import { PickupFrame, PickupWorkspace, CollectionsWorkspace } from "../components/redesign/PickupWorkspace";
+import { useCollectionReview } from "../components/redesign/PickupTable";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
@@ -61,6 +63,7 @@ export default function CollectionsPage({ embedded = false }) {
   const [transferDialog, setTransferDialog] = useState(null);
   const [transferBusy, setTransferBusy] = useState(false);
   const location = useLocation();
+  const preview = new URLSearchParams(location.search).get("redesign") === "1";
   const sidebarLinks = useMemo(() => getOrdersNavItems(profile.role), [profile.role]);
   const ordersMenuPortalTarget = typeof document !== "undefined" ? document.body : null;
 
@@ -315,7 +318,11 @@ export default function CollectionsPage({ embedded = false }) {
   }
 
   return (
-    <div className={`collections-page ${embedded ? "embedded" : ""}`} dir="rtl">
+    <div className={preview ? "ss-ops-root" : `collections-page ${embedded ? "embedded" : ""}`} dir="rtl">
+      {preview ? <PickupFrame embedded={embedded} role={profile.role} title={"التحصيل"}>
+        <CollectionsWorkspace methods={collectionMethods} total={grandTotal} overall={overallCollected} selected={selectedOrder}
+          loading={loadingOrders || loadingDetails} error={error} refresh={loadOrders} picker={()=>setOrdersMenuOpen(true)} transfer={openTransferDialog}/>
+      </PickupFrame> : <>
       {!embedded ? (
         <>
           <div
@@ -512,6 +519,7 @@ export default function CollectionsPage({ embedded = false }) {
           </main>
         </div>
       </div>
+      </>}
 
       {ordersMenuPortalTarget
         ? createPortal(

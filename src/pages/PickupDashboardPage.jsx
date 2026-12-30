@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { PickupFrame } from "../components/redesign/PickupWorkspace";
 import { Truck } from "lucide-react";
 import { useAuthProfile } from "../hooks/useAuthProfile";
 import { getOrdersNavItems, getPickupDashboardTabs, getRoleLabel, isNavHrefActive } from "../lib/navigation";
@@ -27,6 +28,9 @@ export default function PickupDashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("home");
   const location = useLocation();
+  const navigate = useNavigate();
+  const params = new URLSearchParams(location.search);
+  const requestedTab = params.get("redesign") === "1" ? params.get("tab") : null;
 
   const roleTabs = useMemo(() => getPickupDashboardTabs(profile.role), [profile.role]);
   const sidebarLinks = useMemo(() => getOrdersNavItems(profile.role), [profile.role]);
@@ -105,6 +109,17 @@ export default function PickupDashboardPage() {
     );
   }
 
+  if (new URLSearchParams(location.search).get("redesign") === "1") {
+    const safeTab = roleTabs.includes(requestedTab) ? requestedTab : roleTabs[0];
+    return <PickupFrame role={profile.role} title="الاستلام والتحصيل" tabs={roleTabs}
+      current={safeTab} change={id=>{
+        if (!roleTabs.includes(id) || id === safeTab) return;
+        params.set("tab", id);
+        navigate({pathname:location.pathname,search:"?"+params.toString()});
+      }} config={TAB_CONFIG}>
+      {renderPanel(safeTab)}
+    </PickupFrame>;
+  }
   return (
     <div className="pickup-page" dir="rtl">
       {showSidebar ? (

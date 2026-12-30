@@ -12,7 +12,7 @@ import AbandonPurchasesDialog from "../orders/AbandonPurchasesDialog";
 import { canArchivePurchase } from "../../lib/abandonedPurchases";
 import "./purchase-payments.css";
 
-export default function PurchasePaymentControl({ purchase, role, instant = false, onSaved, compact = false }) {
+export default function PurchasePaymentControl({ purchase, role, instant = false, onSaved, compact = false, preview = false, onBusy }) {
   const [open, setOpen] = useState(false);
   const [partialPayment, setPartialPayment] = useState(false);
   const [archiving, setArchiving] = useState(false);
@@ -27,6 +27,11 @@ export default function PurchasePaymentControl({ purchase, role, instant = false
   const fullRequestRef = useRef("");
   const dialogRef = useRef(null);
   const busyRef = useRef(false);
+  useEffect(() => {
+    if (!busy || !onBusy) return;
+    onBusy(true);
+    return () => onBusy(false);
+  }, [busy, onBusy]);
   const active = state?.purchase || purchase;
   const canPay = canRecordPayment(role);
   const canConfirmPickup = canConfirmStaffPickup(role);
@@ -128,12 +133,12 @@ export default function PurchasePaymentControl({ purchase, role, instant = false
     setPartialPayment(true); setOpen(true);
   }
 
-  return <div className="purchase-payment-control">
+  return <div className="purchase-payment-control" data-receipt={preview || undefined}>
     {!compact ? <PickupAnimatedCheckbox checked={purchase.picked_up} disabled={busy || (!canPay && (!canConfirmPickup || purchase.picked_up))}
       ariaLabel={`استلام ${purchase.customer_name}`} onChange={tickPickup} /> : null}
     <div className="purchase-payment-summary">
-      <span>المدفوع {formatILS(paidAmount(purchase))} ₪ · المتبقي {formatILS(remainingAmount(purchase))} ₪</span>
-      {collectibleAmount(purchase) > 0 ? <small>بانتظار التحصيل {formatILS(collectibleAmount(purchase))} ₪</small> : null}
+      {!preview && <span>المدفوع {formatILS(paidAmount(purchase))} ₪ · المتبقي {formatILS(remainingAmount(purchase))} ₪</span>}
+      {!preview && collectibleAmount(purchase) > 0 ? <small>بانتظار التحصيل {formatILS(collectibleAmount(purchase))} ₪</small> : null}
       <div className="purchase-payment-actions">
         {canPay && !purchase.picked_up && remainingAmount(purchase) > 0 ? <label className="purchase-partial-toggle">
           <input type="checkbox" role="switch" aria-label={`دفع جزئي ${purchase.customer_name}`} checked={partialPayment} disabled={busy}
@@ -146,8 +151,8 @@ export default function PurchasePaymentControl({ purchase, role, instant = false
       </div>
       {error && !open ? <small className="purchase-payment-inline-error" role="alert">{error}</small> : null}
     </div>
-    {archiving ? <AbandonPurchasesDialog purchases={[purchase]} onClose={() => setArchiving(false)} onSaved={() => onSaved?.()} /> : null}
-    {open ? createPortal(<div className="purchase-payment-overlay" onClick={() => { if (!busy) setOpen(false); }}>
+    {archiving ? <AbandonPurchasesDialog preview={preview} purchases={[purchase]} onClose={() => setArchiving(false)} onSaved={() => onSaved?.()} /> : null}
+    {open ? createPortal(<div data-ss-payment={preview || undefined} className="purchase-payment-overlay" onClick={() => { if (!busy) setOpen(false); }}>
       <section ref={dialogRef} className="purchase-payment-dialog" role="dialog" aria-modal="true" aria-label={`دفعات ${purchase.customer_name}`} dir="rtl" onClick={(event) => event.stopPropagation()}>
         <header><h3>{purchase.customer_name}</h3><button type="button" disabled={busy} title="إغلاق" aria-label="إغلاق الدفعات" onClick={() => setOpen(false)}><X size={20} /></button></header>
         <p>{active.pickup_point}</p>

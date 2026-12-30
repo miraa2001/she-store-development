@@ -1,3 +1,5 @@
+import { useLocationCounts, countWaiting, PickupFrame, PickupWorkspace, CollectionsWorkspace } from "../components/redesign/PickupWorkspace";
+import { useCollectionReview } from "../components/redesign/PickupTable";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { formatDMY, formatDateTime } from "../lib/dateFormat";
@@ -80,6 +82,11 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
   const [transferDialog, setTransferDialog] = useState(null);
   const [transferBusy, setTransferBusy] = useState(false);
   const location = useLocation();
+  const preview = new URLSearchParams(location.search).get("redesign") === "1";
+  const [reviewCollection, reviewDialog] = useCollectionReview();
+  const reportCounts = useLocationCounts();
+  const locationTab = isDelivery ? "delivery" : "home";
+  const orderRequest = useRef(0);
   const sidebarLinks = useMemo(() => getOrdersNavItems(profile.role), [profile.role]);
   const highlightTimeoutRef = useRef(null);
   const lastLoadedOrderKeyRef = useRef("");
@@ -222,13 +229,15 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
   }, [canToggleAllOrders, profile.loading]);
 
   const loadOrders = useCallback(async () => {
+    const request = ++orderRequest.current;
+    reportCounts?.(old => old[locationTab] == null ? old : {...old, [locationTab]:null});
     setLoadingOrders(true);
     setError("");
 
     try {
       const { data: pickupRows, error: pickupError } = await sb
         .from("purchases")
-        .select("order_id, pickup_point, collected, ready_for_pickup")
+        .select(reportCounts ? "order_id, pickup_point, collected, ready_for_pickup, picked_up" : "order_id, pickup_point, collected, ready_for_pickup")
         .eq("pickup_point", pickupPoint)
         .eq("ready_for_pickup", true)
         .eq("collected", false);
@@ -237,6 +246,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
 
       const orderIds = Array.from(new Set((pickupRows || []).map((row) => row.order_id)));
       if (!orderIds.length) {
+        if (reportCounts && request === orderRequest.current) reportCounts(old => ({...old,[locationTab]:0}));
         setOrders([]);
         setSelectedOrderId("");
         setPurchases([]);
@@ -250,6 +260,10 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
         .order("created_at", { ascending: false });
 
       if (orderError) throw orderError;
+      if (reportCounts && request === orderRequest.current) {
+        const waiting = countWaiting(pickupRows || [], orderRows || []);
+        reportCounts(old => ({...old,[locationTab]:waiting}));
+      }
 
       const nextOrders = (orderRows || []).map((order) => ({
         id: order.id,
@@ -271,7 +285,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
     } finally {
       setLoadingOrders(false);
     }
-  }, [pickupPoint]);
+  }, [pickupPoint, reportCounts, locationTab]);
 
   const loadPurchases = useCallback(async (orderInput) => {
     const orderIds = Array.isArray(orderInput)
@@ -358,7 +372,9 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
     const pending = items.filter(canCollectPayment);
     if (!pending.length) return;
     const total = pending.reduce((sum, row) => sum + collectibleAmount(row), 0);
-    if (!window.confirm("تأكيد تحصيل " + formatILS(total) + " ₪؟")) return;
+    if (preview) {
+      if (!await reviewCollection(pending, total)) return;
+    } else if (!window.confirm("تأكيد تحصيل " + formatILS(total) + " ₪؟")) return;
     busySetter(true); setError("");
     try {
       const amount = await collectPayments(sb, pending.map((row) => row.id));
@@ -430,6 +446,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
     setTransferBusy(true);
     try {
       await movePurchaseToPickupLocation(transferDialog.id, nextPickupPoint);
+      if (reportCounts) reportCounts(old => ({[locationTab]:old[locationTab]}));
       setTransferDialog(null);
       await loadPurchases(selectedOrderIds);
       await loadOrders();
@@ -757,9 +774,24 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
 
   return (
     <div
-      className={`homepickup-page ${embedded ? "embedded" : ""} ${shouldShowAllOrders ? "homepickup-page--allorders" : ""}`}
+      className={preview ? "ss-ops-root" : `homepickup-page ${embedded ? "embedded" : ""} ${shouldShowAllOrders ? "homepickup-page--allorders" : ""}`}
       dir="rtl"
     >
+      {preview ? <PickupFrame embedded={embedded} role={profile.role} title={isDelivery ? "توصيل" : "استلام المنزل"}>
+        <PickupWorkspace rows={visiblePurchases} sections={homeOrderSections}
+          all={shouldShowAllOrders} toggle={canToggleAllOrders ? setShowAllOrdersMode : null} selected={selectedOrder}
+          picker={()=>setOrdersMenuOpen(true)} search={search} setSearch={setSearch} results={searchResults}
+          searching={searchLoading} openResult={openSearchResult} error={error} loading={loadingOrders || loadingPurchases}
+          refresh={refreshPaymentRows} point={pickupPoint} review={reviewDialog}
+          board={isDesktop && !shouldShowAllOrders ? {active:activeViewMode==="kanban",toggle:()=>setViewMode(activeViewMode==="kanban"?"table":"kanban")} : null}
+          table={{role:profile.role, saved:refreshPaymentRows, collect:items=>collectPaymentRows(items,setCollecting),
+            busy:collecting || collectingAll || collectingSectionId || paidEditor.saving || transferBusy,
+            transfer:openTransferDialog, highlight:highlightPurchaseId,
+            photos:openLightbox, dates:true,
+            editor:{...paidEditor,start:startEditPaid,cancel:cancelEditPaid,save:savePaidPrice,
+              change:value=>setPaidEditor(prev=>({...prev,value}))}
+          }}/>
+      </PickupFrame> : <>
       {!embedded ? (
         <>
           <div
@@ -1213,6 +1245,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
         <OutstandingPaymentsSection rows={visiblePurchases} role={profile.role} onSaved={refreshPaymentRows} />
         <InstantPickupSection pickupPoint={pickupPoint} role={profile.role} />
       </div>
+      </>}
 
       <div className={`pickup-orders-menu-overlay ${ordersMenuOpen ? "open" : ""}`} onClick={() => setOrdersMenuOpen(false)}>
         <aside className="pickup-orders-menu-panel" onClick={(event) => event.stopPropagation()}>

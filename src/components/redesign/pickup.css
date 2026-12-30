@@ -1,0 +1,159 @@
+.ss-ops-root { min-width:0; direction:rtl }
+.ss-ops { min-height:100dvh; direction:rtl }
+.ss-ops .ops-line,.ss-ops nav,.ss-ops .ops-stats>div,.ss-ops .ops-photos { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.ss-ops .ops-line { margin:14px 0; justify-content:flex-start }
+.ss-ops .ops-line>:first-child { margin-inline-end:auto }
+.ss-ops nav { background:#efecf2; padding:4px; border-radius:12px; gap:3px }
+.ss-ops nav button { padding:8px 12px; color:var(--dim); font-size:13px }
+.ss-ops .ops-guide { flex:1 1 100%; font-size:12px; color:var(--dim); margin:2px 0 }
+.ss-ops nav b { font-size:11px; border-radius:20px; background:#ffffffa0; min-width:21px; padding-inline:5px }
+.ss-ops nav [aria-pressed=true] b { background:var(--pale) }
+.ss-ops .ops-group h3 { font-size:15px }
+.ss-ops .ops-summary { padding:10px 15px; font-size:13px }
+.ss-ops .ops-summary strong { overflow-wrap:anywhere }
+.ss-ops .ops-line input[type=search] { max-width:100% }
+.ss-ops :is(td,nav) button:focus-visible { outline-offset:-1px }
+.ss-ops .ops-toolbar button:disabled { opacity:.55 }
+.ss-ops nav [aria-pressed=true] { background:white; color:var(--p); box-shadow:0 1px 5px #36112e17 }
+.ss-ops .ops-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-block:18px }
+.ss-ops .ops-stats>div,.ss-ops .ops-group,.ss-ops .instant-pickup-group { border:1px solid var(--b); background:white; border-radius:14px; box-shadow:0 3px 9px #34143805; min-width:0 }
+.ss-ops .ops-stats>div { padding:14px; gap:12px }
+.ss-ops .ops-stats strong { display:block; font-size:21px; font-variant-numeric:tabular-nums }
+.ss-ops .ops-stats span { display:grid; place-items:center; background:var(--pale); color:var(--p); border-radius:12px; width:40px; height:40px }
+.ss-ops .ops-stats>div:nth-child(2) span,.ss-ops .ops-tag[data-state=paid] { color:#147252; background:#e1f6ee }
+.ss-ops .ops-stats>div:nth-child(3) span,.ss-ops .ops-tag[data-state=due] { color:#a95111; background:#fff0dc }
+.ss-ops .ops-stats>div:last-child span { color:#3561ad; background:#eaf2ff }
+.ss-ops :is(input[type=search],input[type=number],select,.ops-search label) { background:white; border:1px solid var(--b); padding:9px 12px; border-radius:10px; font-size:13px; max-width:100%; min-width:0 }
+.ss-ops .ops-search { position:relative; width:min(300px,100%) }
+.ss-ops .ops-search input { width:100%; padding:0; border:0; outline:none }
+.ss-ops .ops-search>div:not(:empty) { position:absolute; inset-inline:0; top:100%; z-index:5; max-height:300px; overflow:auto; background:white; border:1px solid var(--b); border-radius:10px; box-shadow:0 8px 26px #3414381a }
+.ss-ops .ops-search button { width:100%; font-size:12px; text-align:right; justify-content:start; flex-wrap:wrap }
+.ss-ops :focus-visible,.ss-ops .ops-search label:focus-within { outline:2px solid #9d5e95; outline-offset:2px }
+.ss-ops .ops-group,.ss-ops .instant-pickup-group { margin-bottom:14px; overflow:hidden }
+.ss-ops .ops-group>.ops-line { margin:0; padding:10px 15px; font-size:13px }
+.ss-ops .ops-summary { border-top:1px solid var(--b) }
+.ss-ops .ops-line h3 { overflow-wrap:anywhere; font-size:15px }
+.ss-ops .ops-line button,.ss-ops .ops-group button { padding:7px 10px; font-size:13px }
+.ss-ops .ops-scroll { overflow:auto; max-width:100% }
+.ss-ops table { width:100%; border-collapse:collapse; text-align:right; font-size:13px; font-variant-numeric:tabular-nums }
+.ss-ops :is(th,td) { padding:10px; text-align:start; vertical-align:middle; border-block-start:1px solid #eeeaf0; overflow-wrap:anywhere }
+.ss-ops th { background:#f7f4f9; color:#706276; font-size:12px; font-weight:500; white-space:nowrap }
+.ss-ops td:first-child { min-width:102px }
+.ss-ops td:last-child { max-width:148px; text-align:center }
+.ss-ops th:last-child { text-align:center }
+.ss-ops tr[data-done=true] { background:#f6fcf9 }
+.ss-ops tr:hover { background:#faf6fc }
+.ss-ops tr[data-match=true] { background:#fff4cd }
+.ss-ops td bdi { white-space:nowrap }
+.ss-ops td .purchase-payment-actor bdi { white-space:normal; font-size:11px; color:#725574 }
+.ss-ops .ops-debt { color:#a95012 }
+.ss-ops .ops-await { font-size:11px; color:#445789; display:inline-grid }
+.ss-ops fieldset { border:none; margin:0; padding:0; min-width:0 }
+.ss-ops .ops-tag { display:inline-block; border-radius:20px; padding:2px 8px; background:#f0eef3; font-size:11px; margin-top:4px }
+.ss-ops input[type=checkbox] { accent-color:var(--p); vertical-align:middle; cursor:pointer }
+.ss-ops td>input[type=checkbox] { width:19px; height:19px; margin-inline-end:6px }
+.ss-ops td .purchase-payment-control { width:auto; min-width:115px; display:flex; align-items:center; gap:7px }
+.ss-ops .purchase-payment-summary:empty { display:none }
+.ss-ops .purchase-payment-actions { display:flex; align-items:center; gap:4px; flex-wrap:wrap }
+.ss-ops .purchase-partial-toggle { display:flex; gap:4px; font-size:11px; white-space:nowrap }
+.ss-ops td button { padding:5px!important; color:var(--p); font-size:12px!important }
+.ss-ops td svg { width:16px; height:16px }
+.ss-ops td form input { width:84px }
+.ss-ops .ops-photos { max-width:130px; gap:3px }
+.ss-ops .ops-photos button { padding:0!important }
+.ss-ops .ops-photos img { width:37px; height:44px; object-fit:contain; border-radius:5px; border:1px solid var(--b) }
+.ss-ops .ops-empty { text-align:center; padding:34px; color:var(--dim); font-size:14px }
+.ss-ops [role=alert] { padding:10px; background:#fff0f0; color:#a72d40; border-radius:8px }
+.ss-ops .instant-pickup-section { background:none; padding:0; margin:0; border:0; box-shadow:none; font:inherit }
+.ss-ops .instant-pickup-section-head,.ss-ops .instant-pickup-total { padding:10px 14px; margin:0; font-size:13px }
+.ss-ops .instant-pickup-tools button { font-size:12px; padding:7px }
+.ss-ops .instant-pickup-tools button[aria-pressed=true] { background:var(--pale); color:var(--p) }
+.ss-ops .ops-confirm { padding:20px; max-width:min(420px,94vw) }
+.ss-ops .ops-confirm>strong { display:block; font-size:26px; color:var(--p); margin-top:16px }
+.ss-ops .ops-confirm .split { border-bottom:1px solid var(--b); padding:8px 0 }
+.ss-ops .ops-confirm footer { margin-top:18px }
+[data-ss-payment] .purchase-payment-dialog { font:14px/1.65 SheAlexandria,Tahoma,sans-serif; background:white; border-radius:16px; padding:20px; width:min(94vw,470px); box-shadow:0 22px 70px #260b2730; color:#321830 }
+[data-ss-payment] .purchase-payment-dialog header { border-bottom:1px solid #e8e3eb; padding-bottom:12px }
+[data-ss-payment] .purchase-payment-entry { border:1px solid #eee6ef; border-radius:9px; background:#faf8fb; padding:10px }
+[data-ss-payment] .purchase-payment-dialog .payment-primary { background:#47143f; color:white; border-radius:10px }
+.ss-ops .ops-board { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:start }
+@media(max-width:1350px){
+.ss-ops td,.ss-ops th { padding:8px 5px; font-size:12px }
+.ss-ops td:last-child { max-width:110px }
+}
+@media(max-width:960px){
+.ss-ops .ops-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.ss-ops .ops-stats>div { padding:10px; gap:6px }
+.ss-ops .ops-stats strong { font-size:17px }
+.ss-ops .ops-stats small { font-size:11px }
+.ss-ops .ops-stats span { width:30px;height:30px }
+.ss-ops .ops-line h1 { font-size:21px }
+.ss-ops .ops-line nav { max-width:100% }
+.ss-ops .ops-line nav button { flex:1; font-size:12px; padding:7px }
+.ss-ops .ops-search { flex:1 1 150px }
+}
+@media(max-width:960px){
+.ss-ops .ops-scroll table,.ss-ops .ops-scroll tbody { display:block }
+.ss-ops .ops-scroll thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+.ss-ops .ops-scroll tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:10px; gap:5px; border-top:1px solid var(--b) }
+.ss-ops .ops-scroll td { display:flex; align-items:center; gap:6px; flex-wrap:wrap; max-width:none; border:0; padding:3px; min-width:0 }
+.ss-ops .ops-scroll td:before { content:attr(data-label); color:var(--dim); font-size:11px }
+.ss-ops .ops-scroll td:first-child,.ss-ops td:has(fieldset),.ss-ops .ops-scroll td:last-child { grid-column:1/-1 }
+.ss-ops .ops-scroll td strong { font-size:15px }
+.ss-ops .ops-scroll td:last-child { border-top:1px dashed var(--b); padding-top:6px }
+}
+.ss-ops .ops-board :is(table,tbody,tr,td) { display:block; max-width:none }
+.ss-ops .ops-board thead { display:none }
+.ss-ops .ops-board td { display:flex; align-items:center; gap:10px; padding:4px 14px; border:0 }
+.ss-ops .ops-board td:before { content:attr(data-label); color:var(--dim); min-width:120px }
+.ss-ops .ops-board tr { border-top:1px solid var(--b); padding-block:10px }
+@media(max-width:760px) {
+  .ss-ops .ops-line:has(.ops-search) nav { flex:1 1 100% }
+  .ss-ops .ops-line nav button { white-space:normal; min-width:0 }
+  .ss-ops .ops-line h1 { font-size:18px }
+  .ss-ops .ops-stats { margin:12px 0 }
+  .ss-ops nav button svg { width:15px; height:15px }
+  .ss-ops .ops-group .ops-line { padding:10px; gap:4px }
+  .ss-ops button.mainbtn { white-space:normal; flex-wrap:wrap }
+  .ss-ops .ops-line:has(.ops-search) select { width:calc(100% - 50px) }
+  .ss-ops .ops-search { flex:1 1 100% }
+}
+@media(min-width:961px) and (max-width:1320px) {
+  .ss-ops td .purchase-payment-control { flex-wrap:wrap; min-width:98px }
+  .ss-ops .ops-photos { max-width:88px }
+}
+.ss-ops-root .pickup-transfer-modal { border-radius:16px; border:1px solid #e9e1ec; color:#321830; font:14px/1.6 SheAlexandria,Tahoma,sans-serif }
+.ss-ops-root .pickup-transfer-option { padding:11px 14px; border-radius:9px }
+.ss-ops-root .pickup-transfer-option:hover:not(:disabled) { background:#f4eaf5 }
+.ss-ops .ops-stats strong { overflow-wrap:anywhere }
+.ss-ops .ops-scroll td:last-child bdi { white-space:normal }
+
+.ss-ops .ops-confirm { overflow:auto; max-height:85dvh }
+.ss-ops .ops-confirm footer { position:sticky; bottom:0; background:white; padding:10px 0 }
+.ss-ops .ops-group h3 { overflow-wrap:anywhere }
+.ss-ops .ops-board td { flex-wrap:wrap; overflow-wrap:anywhere }
+.ss-ops .ops-scroll td form input { max-width:92px }
+.ss-ops .ops-line h1 { font-size:24px; font-weight:600 }
+.ss-ops .ops-line nav button { min-height:36px }
+.ss-ops .ops-scroll input[type=checkbox]:disabled { cursor:not-allowed }
+.ss-ops .ops-search input[type=search] { width:100%; min-width:0; border:none; padding:0; font-size:13px }
+.ss-ops .ops-scroll .purchase-payment-actor { overflow-wrap:anywhere }
+.ss-ops .ops-line .ops-search label { width:100% }
+.ss-ops .ops-group .ops-line .mainbtn { min-height:34px }
+.ss-ops .ops-line .white[aria-pressed=true] { border-color:#cfb5cf; color:var(--p) }
+.ss-ops .ops-line nav b { font-variant-numeric:tabular-nums }
+@media(max-width:650px){
+  .ss-ops .ops-line h1 { font-size:19px }
+  .ss-ops [aria-label="مواقع الاستلام"] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100% }
+  .ss-ops [aria-label="مواقع الاستلام"] button { align-self:stretch }
+  .ss-ops [aria-label="مواقع الاستلام"] button:only-child { grid-column:1/-1 }
+  .ss-ops .ops-stats span { width:26px; height:26px }
+  .ss-ops .ops-stats span svg { width:16px; height:16px }
+  .ss-ops .ops-stats>div { flex-wrap:nowrap; padding:10px 7px }
+  .ss-ops .ops-stats strong { font-size:16px }
+  .ss-ops .ops-stats small { white-space:normal }
+  .ss-ops .ops-line nav button { gap:5px }
+  .ss-ops .ops-photos { max-width:none }
+  .ss-ops .ops-scroll td:last-child { justify-content:space-between }
+  .ss-ops .ops-board { grid-template-columns:1fr }
+}
