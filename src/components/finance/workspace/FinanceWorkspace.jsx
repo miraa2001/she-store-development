@@ -1,3 +1,4 @@
+import { previewRoute } from "../../../lib/previewRoute";
 import FinanceActions from "./FinanceActions";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -55,7 +56,7 @@ export default function FinanceWorkspace({ redesign = false, embedded = false })
   const openParty = (party) => { setSelectedParty(party); changeTab("profits"); };
 
   if (profile.loading) return <SessionLoader />;
-  if (!allowed) return <main className="fw-state" dir="rtl"><h1>{profile.authenticated ? "لا توجد صلاحية" : "يلزم تسجيل الدخول"}</h1><a href={profile.authenticated ? "#/orders" : "#/login"}>العودة</a></main>;
+  if (!allowed) return <main className="fw-state" dir="rtl"><h1>{profile.authenticated ? "لا توجد صلاحية" : "يلزم تسجيل الدخول"}</h1><a href={previewRoute(profile.authenticated ? "#/orders" : "#/login", location.search)}>العودة</a></main>;
 
   const Frame = redesign ? PickupFrame : PlainFrame;
   const Content = redesign ? "div" : "main";

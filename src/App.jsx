@@ -1,3 +1,4 @@
+import { previewRoute } from "./lib/previewRoute";
 import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import SessionTimeoutGuard from "./components/SessionTimeoutGuard";
 import OrdersPage from "./pages/OrdersPage";
@@ -108,6 +109,7 @@ function LegacyFrame() {
 }
 
 export default function App() {
+  const { search } = useLocation();
   return (
     <>
       <SessionTimeoutGuard />
@@ -117,16 +119,16 @@ export default function App() {
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/pickup-dashboard" element={<PickupDashboardPage />} />
         <Route path="/finance" element={<FinancePage />} />
-        <Route path="/archive" element={<Navigate to="/orders" replace />} />
-        <Route path="/legacy/archive" element={<Navigate to="/orders" replace />} />
+        <Route path="/archive" element={<Navigate to={previewRoute("/orders",search)} replace />} />
+        <Route path="/legacy/archive" element={<Navigate to={previewRoute("/orders",search)} replace />} />
         <Route path="/collections" element={<CollectionsPage />} />
         <Route path="/homepickup" element={<HomePickupPage />} />
         <Route path="/pickuppoint" element={<PickupPointPage locationId="maryamti" />} />
-        <Route path="/pickuppoint-maryamti" element={<Navigate to="/pickuppoint" replace />} />
+        <Route path="/pickuppoint-maryamti" element={<Navigate to={previewRoute("/pickuppoint",search)} replace />} />
         <Route path="/pickuppoint-nablus" element={<PickupPointPage locationId="nablus" />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/legacy/:page" element={<LegacyFrame />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to={previewRoute("/",search)} replace />} />
       </Routes>
     </>
   );

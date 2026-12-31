@@ -1,4 +1,5 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { previewRoute } from "../lib/previewRoute";
 import { useLocation, useNavigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { Archive, Package, ShoppingBag, UserPlus, Users } from "lucide-react";
@@ -693,7 +694,7 @@ export default function OrdersPage() {
   useEffect(() => {
     if (!profile.authenticated) return;
     if (!isPickupOnlyRole) return;
-    window.location.hash = getRoleLandingHref(profile.role);
+    window.location.hash = previewRoute(getRoleLandingHref(profile.role), location.search);
   }, [isPickupOnlyRole, profile.authenticated, profile.role]);
 
   useEffect(() => {
@@ -1764,7 +1765,7 @@ export default function OrdersPage() {
 
   if (profile.loading) {
     return (
-      <div className="orders-page orders-loading-screen" dir="rtl">
+      <div className="orders-page orders-loading-screen" data-gate={preview || undefined} dir="rtl">
         <SessionLoader />
       </div>
     );
@@ -1772,7 +1773,7 @@ export default function OrdersPage() {
 
   if (!profile.authenticated) {
     return (
-      <div className="orders-page orders-auth-screen" dir="rtl">
+      <div className="orders-page orders-auth-screen" data-gate={preview || undefined} dir="rtl">
         <div className="orders-auth-empty">
           <div className="orders-auth-logo" aria-hidden="true">
             <Icon name="package" className="icon" />
@@ -1780,7 +1781,7 @@ export default function OrdersPage() {
           <div className="orders-auth-brand">She Store</div>
           <h2>مرحباً بك</h2>
           <p>يرجى تسجيل الدخول للمتابعة</p>
-          <a href="#/login" className="auth-primary-btn">
+          <a href={previewRoute("#/login",location.search)} className="auth-primary-btn">
             تسجيل الدخول
           </a>
         </div>
@@ -1790,14 +1791,14 @@ export default function OrdersPage() {
 
   if (!canUseOrdersWorkbench) {
     return (
-      <div className="orders-page orders-loading-screen" dir="rtl">
+      <div className="orders-page orders-loading-screen" data-gate={preview || undefined} dir="rtl">
         <div className="legacy-note legacy-note-danger">
           <h2>لا يمكن فتح صفحة الطلبات</h2>
           <p>
             هذا الحساب لا يملك صلاحية صفحة الطلبات. سيتم تحويلك للصفحة المناسبة حسب الدور.
           </p>
           <a
-            href={isPickupOnlyRole ? getRoleLandingHref(profile.role) : "#/login"}
+            href={previewRoute(isPickupOnlyRole ? getRoleLandingHref(profile.role) : "#/login", location.search)}
             className="mode auth-link"
           >
             متابعة

@@ -1,4 +1,5 @@
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { previewRoute } from "../lib/previewRoute";
 import SessionLoader from "../components/common/SessionLoader";
 import { useAuthProfile } from "../hooks/useAuthProfile";
 import AuthWelcomePage from "./AuthWelcomePage";
@@ -6,6 +7,7 @@ import AuthWelcomePage from "./AuthWelcomePage";
 export default function WelcomeEntryPage() {
   const { profile } = useAuthProfile();
   const navigate = useNavigate();
+  const { search } = useLocation();
 
   if (profile.loading) {
     return (
@@ -24,8 +26,8 @@ export default function WelcomeEntryPage() {
   }
 
   if (profile.authenticated) {
-    return <Navigate to="/orders" replace />;
+    return <Navigate to={previewRoute("/orders",search)} replace />;
   }
 
-  return <AuthWelcomePage onContinue={() => navigate("/login")} />;
+  return <AuthWelcomePage onContinue={() => navigate(previewRoute("/login",search))} />;
 }

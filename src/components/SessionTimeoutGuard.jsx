@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { hashSearch, previewRoute } from "../lib/previewRoute";
 import { useNavigate } from "react-router-dom";
 import { sb } from "../lib/supabaseClient";
 
@@ -56,7 +57,7 @@ export default function SessionTimeoutGuard() {
       const nextTarget = currentRoute.startsWith("/login")
         ? "/login"
         : `/login?next=${encodeURIComponent(currentRoute || "/")}`;
-      navigate(nextTarget, { replace: true });
+      navigate(previewRoute(nextTarget, hashSearch()), { replace: true });
       signingOutRef.current = false;
     }
   };

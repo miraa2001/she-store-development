@@ -1,4 +1,5 @@
 import { useLocationCounts, countWaiting, PickupFrame, PickupWorkspace, CollectionsWorkspace } from "../components/redesign/PickupWorkspace";
+import { previewRoute } from "../lib/previewRoute";
 import { useCollectionReview } from "../components/redesign/PickupTable";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -516,7 +517,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
 
   if (profile.loading) {
     return (
-      <div className="pickuppoint-page pickuppoint-state" dir="rtl">
+      <div className="pickuppoint-page pickuppoint-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined} dir="rtl">
         <SessionLoader />
       </div>
     );
@@ -524,11 +525,11 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
 
   if (!profile.authenticated) {
     return (
-      <div className="pickuppoint-page pickuppoint-state" dir="rtl">
+      <div className="pickuppoint-page pickuppoint-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined} dir="rtl">
         <div className="pickuppoint-note pickuppoint-note-danger">
           <h2>لا توجد جلسة نشطة</h2>
           <p>يلزم تسجيل الدخول أولًا.</p>
-          <a href="#/login" className="pickuppoint-link">
+          <a href={previewRoute("#/login",location.search)} className="pickuppoint-link">
             فتح تسجيل الدخول
           </a>
         </div>
@@ -538,11 +539,11 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
 
   if (!canAccess) {
     return (
-      <div className="pickuppoint-page pickuppoint-state" dir="rtl">
+      <div className="pickuppoint-page pickuppoint-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined} dir="rtl">
         <div className="pickuppoint-note pickuppoint-note-danger">
           <h2>لا توجد صلاحية</h2>
           <p>هذه الصفحة متاحة لرهف أو {getRoleLabel(pickupLocation.role)} فقط.</p>
-          <a href="#/pickup-dashboard" className="pickuppoint-link">
+          <a href={previewRoute("#/pickup-dashboard",location.search)} className="pickuppoint-link">
             العودة
           </a>
         </div>
@@ -594,7 +595,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
               {sidebarLinks.map((item) => (
                 <a
                   key={item.href}
-                  href={item.href}
+                  href={previewRoute(item.href,location.search)}
                   className={`app-sidebar-link ${isNavHrefActive(item.href, location) ? "active" : ""}`}
                   onClick={() => setSidebarOpen(false)}
                 >

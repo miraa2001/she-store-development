@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { previewRoute } from "../lib/previewRoute";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PickupFrame } from "../components/redesign/PickupWorkspace";
 import { Truck } from "lucide-react";
@@ -75,7 +76,7 @@ export default function PickupDashboardPage() {
 
   if (profile.loading) {
     return (
-      <div className="pickup-page pickup-state">
+      <div className="pickup-page pickup-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined}>
         <SessionLoader label="جاري التحميل..." />
       </div>
     );
@@ -83,11 +84,11 @@ export default function PickupDashboardPage() {
 
   if (!profile.authenticated) {
     return (
-      <div className="pickup-page pickup-state">
+      <div className="pickup-page pickup-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined}>
         <div className="pickup-note pickup-note-danger">
           <h2>لا توجد جلسة نشطة</h2>
           <p>يلزم تسجيل الدخول أولًا للوصول إلى لوحة الاستلام.</p>
-          <a href="#/login" className="pickup-btn pickup-btn-primary">
+          <a href={previewRoute("#/login",location.search)} className="pickup-btn pickup-btn-primary">
             تسجيل الدخول
           </a>
         </div>
@@ -97,11 +98,11 @@ export default function PickupDashboardPage() {
 
   if (!roleTabs.length) {
     return (
-      <div className="pickup-page pickup-state">
+      <div className="pickup-page pickup-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined}>
         <div className="pickup-note pickup-note-danger">
           <h2>لا توجد صلاحية</h2>
           <p>هذا الحساب لا يملك صلاحية الوصول إلى لوحة الاستلام والتحصيل.</p>
-          <a href="#/orders" className="pickup-btn pickup-btn-primary">
+          <a href={previewRoute("#/orders",location.search)} className="pickup-btn pickup-btn-primary">
             العودة للطلبات
           </a>
         </div>
@@ -155,7 +156,7 @@ export default function PickupDashboardPage() {
               {sidebarLinks.map((item) => (
                 <a
                   key={item.href}
-                  href={item.href}
+                  href={previewRoute(item.href,location.search)}
                   className={`app-sidebar-link ${isNavHrefActive(item.href, location) ? "active" : ""}`}
                   onClick={() => setSidebarOpen(false)}
                 >

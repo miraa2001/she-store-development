@@ -1,7 +1,10 @@
 import sheStoreLogoSrc from "../assets/She Store Logo - Upscaled.png";
+import { WelcomeScreen } from "../components/redesign/AuthExperience";
+import { previewEnabled, hashSearch } from "../lib/previewRoute";
 import TypewriterEffect from "../components/common/TypewriterEffect";
 
 export default function WelcomePage({ onContinue }) {
+  if (previewEnabled(hashSearch())) return <WelcomeScreen onContinue={onContinue}/>;
   return (
     <div
       style={{

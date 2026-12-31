@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { previewEnabled, previewRoute } from "../lib/previewRoute";
+import { LoginScreen } from "../components/redesign/AuthExperience";
 import { useLocation, useNavigate } from "react-router-dom";
 import { sb } from "../lib/supabaseClient";
 import { getCurrentUserProfile, isBlockedRole } from "../lib/auth";
@@ -101,7 +103,7 @@ export default function LoginPage() {
 
   const nextRoute = useMemo(() => {
     const params = new URLSearchParams(location.search || "");
-    return normalizeNextRoute(params.get("next"));
+    return previewRoute(normalizeNextRoute(params.get("next")), location.search);
   }, [location.search]);
 
   useEffect(() => {
@@ -171,6 +173,11 @@ export default function LoginPage() {
     }, 2350);
   };
 
+  if (previewEnabled(location.search)) {
+    if (checkingSession) return <SessionLoader />;
+    return <LoginScreen {...{username, setUsername, password, setPassword, rememberMe, showPassword, setShowPassword, loading, success, error, handleLogin}}
+      toggleRemember={() => { setRememberMe(!rememberMe); writeRememberPreference(!rememberMe); }} />;
+  }
   if (checkingSession) {
     return (
       <div

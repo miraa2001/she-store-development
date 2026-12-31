@@ -2,7 +2,16 @@
 
 ## Current milestone
 
-Milestones 5A and 5B: approved for opt-in publication only. Verify Pages via the main workflow.
+Milestone 6: local opt-in auth screens, session loader, access states and order dialogs.
+src/components/redesign/AuthExperience.jsx, auth-experience.css and src/lib/previewRoute.js.
+Use /#/?redesign=1 or /#/login?redesign=1. Default routes retain original screens.
+Keep session checks, roles, next normalization and destinations in existing controllers.
+tests/auth-preview.browser.mjs: use dummy Vite below, AUTH_PLAYWRIGHT and AUTH_CHROME.
+Passed 1440/768/390/320px, mock sign-in, blocked account, next, permissions, legacy login,
+194 regressions and build (chunk warning). No live auth. Legacy iframe routes unchanged.
+
+Milestones 5A/5B published opt-in: f9a70bf on main, Pages run 52930965071 succeeded.
+Verified JS, final scoped CSS, hashed Arabic font and report export chunk on Pages.
 FinanceActions.jsx hosts RTL dialogs; ActionConfirmation.jsx provides in-dialog review.
 Reuse HomeCashPanel, ProfitDistributionPanel, OrderFinanceRow and OrdersPage save handlers.
 Only Rahaf can access Finance actions. Payout retry IDs, explicit cash choice and guards stay intact.
