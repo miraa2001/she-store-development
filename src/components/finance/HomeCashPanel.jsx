@@ -1,3 +1,4 @@
+import { useActionConfirmation } from "./workspace/ActionConfirmation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, LoaderCircle, Plus, RefreshCw, Undo2, Wallet } from "lucide-react";
 import { formatDateTime } from "../../lib/dateFormat";
@@ -14,7 +15,8 @@ const ACTION_LABELS = {
   expense: "مصروف / إيداع", expense_reversal: "إلغاء مصروف / إيداع", profit_payout: "تسليم أرباح"
 };
 
-export default function HomeCashPanel() {
+export default function HomeCashPanel({ lock, action, onDone } = {}) {
+  const confirmAction = useActionConfirmation();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -24,7 +26,7 @@ export default function HomeCashPanel() {
   const [saving, setSaving] = useState(false);
   const [cancellingId, setCancellingId] = useState("");
   const [offset, setOffset] = useState(0);
-  const [logView, setLogView] = useState("receipts");
+  const [logView, setLogView] = useState(action?.entry ? "manual" : "receipts");
   const [revision, setRevision] = useState(0);
   const requestId = useRef(null);
 
@@ -56,7 +58,9 @@ export default function HomeCashPanel() {
   async function saveExpense(event) {
     event.preventDefault();
     if (saving || loading || !data) return;
+    if (action && !await confirmAction(`تأكيد خصم ${expense.amount} ₪ من مصاري البيت؟`)) return;
     setSaving(true);
+    lock?.(true);
     setFormError("");
     setMessage("");
     try {
@@ -64,6 +68,7 @@ export default function HomeCashPanel() {
       await recordHomeCashExpense({ ...expense, requestId: requestId.current });
       requestId.current = null;
       setExpense((previous) => ({ ...EMPTY_EXPENSE, category: previous.category }));
+      if (action) return onDone("تم حفظ المصروف");
       setMessage("تم حفظ المصروف");
       setLogView("manual");
       reload();
@@ -71,26 +76,69 @@ export default function HomeCashPanel() {
       setFormError(saveError?.message || "تعذر حفظ المصروف.");
     } finally {
       setSaving(false);
+      lock?.(false);
     }
   }
 
   async function cancelExpense(entry) {
     if (cancellingId || saving || loading) return;
-    if (!window.confirm(`إلغاء هذا المصروف وإعادة ${formatILS(-Number(entry.amount))} ₪ إلى مصاري البيت؟`)) return;
+    if (!await (action ? confirmAction : window.confirm)(`إلغاء هذا المصروف وإعادة ${formatILS(-Number(entry.amount))} ₪ إلى مصاري البيت؟`)) return;
     setCancellingId(entry.id);
+    lock?.(true);
     setFormError("");
     setMessage("");
     try {
       await cancelHomeCashExpense(entry.id);
+      if (action) return onDone("تم إلغاء المصروف");
       setMessage("تم إلغاء المصروف");
       reload();
     } catch (cancelError) {
       setFormError(cancelError?.message || "تعذر إلغاء المصروف.");
     } finally {
       setCancellingId("");
+      lock?.(false);
     }
   }
 
+  const entryToReverse = action?.entry;
+  const expenseForm = (<form className="home-cash-expense-form" onSubmit={saveExpense}>
+            {!action && <h3>مصروف جديد</h3>}
+            <fieldset disabled={saving || loading || !!cancellingId}>
+              <label>النوع
+                <select value={expense.category} onChange={(event) => changeField("category", event.target.value)}>
+                  {HOME_CASH_EXPENSE_CATEGORIES.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
+                </select>
+              </label>
+              <label>المبلغ المدفوع (₪)
+                <input type="number" min="0.01" step="0.01" inputMode="decimal" required value={expense.amount}
+                  onChange={(event) => changeField("amount", event.target.value)} />
+              </label>
+              <label className="home-cash-note-field">ملاحظة
+                <input type="text" maxLength={500} value={expense.note}
+                  onChange={(event) => changeField("note", event.target.value)} />
+              </label>
+              {action && expense.amount && <div className="fa-impact">خصم من البيت <b dir="ltr">−{expense.amount} ₪</b></div>}
+              <button type="submit" className="home-cash-save-btn">
+                {saving ? <LoaderCircle size={18} className="finance-ledger-spinner" /> : <Plus size={18} />}
+                حفظ المصروف
+              </button>
+            </fieldset>
+            {formError ? <div className="home-cash-form-error" role="alert">{formError}</div> : null}
+            {message ? <div className="home-cash-form-message" role="status">{message}</div> : null}
+          </form>);
+  if (action) return <>
+    {error && <p role="alert">{error}</p>}
+    {loading && <p role="status">جاري تحميل الرصيد…</p>}
+    {data && !error && <>
+      <div className="fa-impact">مصاري البيت حالياً <b>{formatILS(data.summary.balance)} ₪</b></div>
+      {entryToReverse ? <>
+        <p>{entryToReverse.note || "مصروف"} · {formatDateTime(entryToReverse.created_at)}</p>
+        <div className="fa-impact">إعادة إلى مصاري البيت <b dir="ltr">+{formatILS(-Number(entryToReverse.amount))} ₪</b></div>
+        <button disabled={loading || !!cancellingId} onClick={() => cancelExpense(entryToReverse)}>تأكيد إلغاء المصروف</button>
+        {formError && <p role="alert">{formError}</p>}
+      </> : expenseForm}
+    </>}
+  </>;
   return (
     <section className="home-cash" aria-label="مصاري البيت">
       <div className="home-cash-heading">
@@ -111,30 +159,7 @@ export default function HomeCashPanel() {
             </div>
           </dl>
 
-          <form className="home-cash-expense-form" onSubmit={saveExpense}>
-            <h3>مصروف جديد</h3>
-            <fieldset disabled={saving || loading || !!cancellingId}>
-              <label>النوع
-                <select value={expense.category} onChange={(event) => changeField("category", event.target.value)}>
-                  {HOME_CASH_EXPENSE_CATEGORIES.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
-                </select>
-              </label>
-              <label>المبلغ المدفوع (₪)
-                <input type="number" min="0.01" step="0.01" inputMode="decimal" required value={expense.amount}
-                  onChange={(event) => changeField("amount", event.target.value)} />
-              </label>
-              <label className="home-cash-note-field">ملاحظة
-                <input type="text" maxLength={500} value={expense.note}
-                  onChange={(event) => changeField("note", event.target.value)} />
-              </label>
-              <button type="submit" className="home-cash-save-btn">
-                {saving ? <LoaderCircle size={18} className="finance-ledger-spinner" /> : <Plus size={18} />}
-                حفظ المصروف
-              </button>
-            </fieldset>
-            {formError ? <div className="home-cash-form-error" role="alert">{formError}</div> : null}
-            {message ? <div className="home-cash-form-message" role="status">{message}</div> : null}
-          </form>
+          {expenseForm}
 
           <div className="home-cash-log-heading">
             <h3>سجل الحركات</h3>

@@ -16,6 +16,7 @@ import SheStoreLogo from "../components/common/SheStoreLogo";
 import OrderFinanceTable from "../components/finance/OrderFinanceTable";
 import HomeCashPanel from "../components/finance/HomeCashPanel";
 import ProfitDistributionPanel from "../components/finance/ProfitDistributionPanel";
+import FinanceWorkspace from "../components/finance/workspace/FinanceWorkspace";
 import "./pickup-common.css";
 import "./finance-page.css";
 
@@ -82,7 +83,16 @@ function formatOptionalMoney(value) {
   return value === null || value === undefined ? "—" : formatILS(value);
 }
 
-export default function FinancePage({ embedded = false }) {
+export default function FinancePage(props) {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  if (params.get("redesign") === "1") return <FinanceWorkspace {...props} redesign />;
+  if (params.get("workspace") === "1") return <FinanceWorkspace {...props} />;
+  const initialTab = ["cash", "profits", "ledger"].includes(params.get("tab")) ? params.get("tab") : "ledger";
+  return <LegacyFinancePage key={initialTab} {...props} initialTab={initialTab} />;
+}
+
+function LegacyFinancePage({ embedded = false, initialTab = "ledger" }) {
   const { profile } = useAuthProfile();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [ordersMenuOpen, setOrdersMenuOpen] = useState(false);
@@ -93,7 +103,7 @@ export default function FinancePage({ embedded = false }) {
   const [postalFeeAvailable, setPostalFeeAvailable] = useState(false);
   const [miscDeductionAvailable, setMiscDeductionAvailable] = useState(false);
 
-  const [activeTab, setActiveTab] = useState("ledger");
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [selectedOrderId, setSelectedOrderId] = useState("");
   const [spentInput, setSpentInput] = useState("");
   const [spentMessage, setSpentMessage] = useState("");

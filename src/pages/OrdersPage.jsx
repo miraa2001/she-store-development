@@ -74,6 +74,7 @@ import OrdersBottomSheet from "../components/orders/OrdersBottomSheet";
 import OrdersDrawer from "../components/orders/OrdersDrawer";
 import OrdersTab from "../components/orders/OrdersTab";
 import { WorkspaceShell, OrderPicker } from "../components/redesign/WorkspaceShell";
+import { ActionDialog, DistributionFields } from "../components/finance/workspace/FinanceActions";
 import OrdersWorkspace from "../components/redesign/OrdersWorkspace";
 import OrderPurchaseTransferDialog from "../components/orders/OrderPurchaseTransferDialog";
 import PurchaseFormModal from "../components/orders/PurchaseFormModal";
@@ -2270,7 +2271,14 @@ export default function OrdersPage() {
         </div>
       ) : null}
 
-      {orderSettingsDialog ? (
+      {orderSettingsDialog && redesign ? (
+        <ActionDialog title="توزيع الأرباح" close={closeOrderSettingsDialog}>
+          <strong><bdi>{orderSettingsDialog.name}</bdi></strong>
+          <DistributionFields fields={orderSettingsDialog} busy={orderSettingsDialogBusy}
+            change={(key,value)=>setOrderSettingsDialog(prev=>prev ? {...prev,[key]:value} : prev)}
+            submit={submitOrderSettingsDialog}/>
+        </ActionDialog>
+      ) : orderSettingsDialog ? (
         <div className="purchase-modal-backdrop" onClick={closeOrderSettingsDialog}>
           <div
             className="purchase-modal-card purchase-modal-card-customer purchase-modal-card-delete"

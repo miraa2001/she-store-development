@@ -24,7 +24,7 @@ export function countWaiting(rows, orders) {
     count + (!row.picked_up && allowed.has(String(row.order_id)) ? 1 : 0), 0);
 }
 
-export function PickupFrame({ role, title, tabs=[], current, change, config, embedded, children }) {
+export function PickupFrame({ activePage, role, title, tabs=[], current, change, config, embedded, children }) {
   const [menu, setMenu] = useState(false);
   const [counts,setCounts] = useState({});
   useEffect(() => { import("./workspace.css"); }, []);
@@ -35,7 +35,7 @@ export function PickupFrame({ role, title, tabs=[], current, change, config, emb
     <label>مساحة العمل</label>
     {links.map(item=>{
       const Icon = item.id==="orders"?Package:item.id==="finance"?Wallet:Truck;
-      return <a key={item.id} className={item.id==="pickup-dashboard" && current?"active":""} href={item.href+(item.href.includes("?")?"&":"?")+"redesign=1"} onClick={()=>setMenu(false)}><Icon/>{item.label}</a>;
+      return <a key={item.id} className={(item.id===activePage || (item.id==="pickup-dashboard" && current))?"active":""} href={item.href+(item.href.includes("?")?"&":"?")+"redesign=1"} onClick={()=>setMenu(false)}><Icon/>{item.label}</a>;
     })}
     {role==="rahaf" && <a className={title==="التحصيل"?"active":""} onClick={()=>setMenu(false)} href="#/collections?redesign=1"><Banknote/>التحصيل</a>}
     <div className="profile flex"><span className="avatar">{getRoleLabel(role)[0]}</span>{getRoleLabel(role)}

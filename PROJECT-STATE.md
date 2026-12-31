@@ -2,9 +2,26 @@
 
 ## Current milestone
 
-Milestone 4: Pickup & Collections implemented and approved for opt-in publication.
+Milestones 5A and 5B: approved for opt-in publication only. Verify Pages via the main workflow.
+FinanceActions.jsx hosts RTL dialogs; ActionConfirmation.jsx provides in-dialog review.
+Reuse HomeCashPanel, ProfitDistributionPanel, OrderFinanceRow and OrdersPage save handlers.
+Only Rahaf can access Finance actions. Payout retry IDs, explicit cash choice and guards stay intact.
+Use /#/finance?redesign=1&view=overview; workspace=1 and default remain separate.
+FinancePage selects FinanceWorkspace, sharing PickupFrame with Milestone 4.
+src/components/finance/workspace/FinanceOverview.jsx and finance-preview.css scope preview visuals.
+Preserve roles, separate debt and collections, use transaction
+timestamps for cash, order dates for orders and current balances only for snapshots.
+Run tests/finance-workspace.browser.mjs with FINANCE_PREVIEW=redesign and dummy fixture backend.
+Seven tabs passed at 1440/768/390/320px, including restricted access and export checks.
+Fixture: 380 before deductions, 144 earned, 20 paid, 124 available in aggregate.
+Separate mismatch regression: recorded Mira -80 vs estimate -90. Never auto-reconcile.
+5B: 194 regression passes, production build passed (chunk warning), mocked review/cancel,
+expense failure/retry and profile checks passed. Desktop expense grid fixed and rechecked
+after build. Fresh production build passed with final CSS. Isolated dist checks verified
+legacy, workspace and redesign paths. No fixture auth or mock API in dist. Only the isolated
+preview rejects writes; production uses existing handlers. No live writes or reconciliation.
 Milestones 1-3 established the Orders preview. Regular visitors retain the original interface.
-Uncommitted Finance work predates Milestone 4. Keep it separate.
+Preserve pre-existing uncommitted Finance work.
 
 ## Architecture
 

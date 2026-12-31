@@ -1,3 +1,4 @@
+import { useActionConfirmation } from "./workspace/ActionConfirmation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Banknote, Check, LoaderCircle, RefreshCw } from "lucide-react";
 import { formatDateTime } from "../../lib/dateFormat";
@@ -7,13 +8,14 @@ import { fetchProfitData, HOME_PROFIT_RECIPIENTS, PROFIT_PAGE_SIZE, PROFIT_PARTI
 
 const partyLabel = (party) => PROFIT_PARTIES.find((item) => item.value === party)?.label || party;
 
-export default function ProfitDistributionPanel({ orders = [] }) {
+export default function ProfitDistributionPanel({ orders = [], lock, action, onDone }) {
+  const confirmAction = useActionConfirmation();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ party: "home", homeRecipient: "", amount: "", deductHomeCash: "" });
+  const [form, setForm] = useState({ party: action?.party || "home", homeRecipient: "", amount: "", deductHomeCash: "" });
   const [revision, setRevision] = useState(0);
   const [offset, setOffset] = useState(0);
   const [search, setSearch] = useState("");
@@ -44,8 +46,10 @@ export default function ProfitDistributionPanel({ orders = [] }) {
     if (saving || loading || !data) return;
     const recipient = form.party === "home" ? HOME_PROFIT_RECIPIENTS.find((item) => item.value === form.homeRecipient)?.label : partyLabel(form.party);
     if (!recipient) { setError("اختاري مستلم أرباح البيت."); return; }
-    if (!window.confirm(`تأكيد تسليم ${form.amount} ₪ إلى ${recipient}؟`)) return;
+    if (!action && !window.confirm(`تأكيد تسليم ${form.amount} ₪ إلى ${recipient}؟`)) return;
+    if (action && !await confirmAction(`تأكيد تسليم ${form.amount} ₪ إلى ${recipient}؟\n${form.deductHomeCash === "yes" ? "يُخصم المبلغ من مصاري البيت" : "لن يتغيّر رصيد البيت"}`)) return;
     setSaving(true);
+    lock?.(true);
     setError("");
     setMessage("");
     try {
@@ -55,13 +59,14 @@ export default function ProfitDistributionPanel({ orders = [] }) {
       await recordProfitPayout(request.current);
       request.current = null;
       setForm((previous) => ({ ...previous, homeRecipient: "", amount: "", deductHomeCash: "" }));
+      if (action) return onDone("تم تسجيل تسليم الأرباح");
       setMessage("تم تسجيل تسليم الأرباح");
       reload();
     } catch (err) {
       // Explicit database validation errors cannot have committed a payment.
       if (err?.code === "P0001" || err?.code === "42501" || String(err?.code || "").startsWith("22")) request.current = null;
       setError(err?.message || "تعذر تسجيل التسليم. أعيدي المحاولة.");
-    } finally { setSaving(false); }
+    } finally { setSaving(false); lock?.(false); }
   }
 
   const visibleOrders = useMemo(() => {
@@ -78,6 +83,29 @@ export default function ProfitDistributionPanel({ orders = [] }) {
         return right.date - left.date || right.created - left.created || b.order_id.localeCompare(a.order_id);
       });
   }, [data?.orders, orders, search]);
+  const payoutForm = (<form className="profit-payout-form" onSubmit={submit}>
+        {!action && <h3>تسليم أرباح</h3>}
+        <fieldset className={form.party === "home" ? "has-home-recipient" : ""} disabled={saving || loading || !!request.current}>
+          <label>الطرف<select value={form.party} onChange={(event) => change("party", event.target.value)}>{PROFIT_PARTIES.map((party) => <option key={party.value} value={party.value}>{party.label}</option>)}</select></label>
+          {form.party === "home" ? <label>مستلم أرباح البيت<select required value={form.homeRecipient} onChange={(event) => change("homeRecipient", event.target.value)}><option value="" disabled>اختاري</option>{HOME_PROFIT_RECIPIENTS.map((recipient) => <option key={recipient.value} value={recipient.value}>{recipient.label}</option>)}</select></label> : null}
+          <label>المبلغ المسلّم (₪)<input type="number" min="0.01" step="0.01" required value={form.amount} onChange={(event) => change("amount", event.target.value)} /></label>
+          <label>خصم من مصاري البيت<select required value={form.deductHomeCash} onChange={(event) => change("deductHomeCash", event.target.value)}><option value="" disabled>اختاري</option><option value="yes">نعم</option><option value="no">لا</option></select></label>
+        </fieldset>
+        {action && <>
+          <button type="button" className="fa-all" disabled={saving || loading || !!request.current || !(selectedBalance?.balance > 0)} onClick={()=>change("amount",String(selectedBalance.balance))}>تسليم كامل الرصيد</button>
+          <div className="fa-impact">من الاستحقاق المسجّل <b dir="ltr">−{form.amount || 0} ₪</b></div>
+          <div className="fa-impact">مصاري البيت <b>{form.deductHomeCash === "yes" ? <bdi dir="ltr">−{form.amount || 0} ₪</bdi> : form.deductHomeCash === "no" ? "بدون تغيير" : "لم يُحدّد"}</b></div>
+        </>}
+        <div className="profit-payout-submit"><span className="finance-muted">الرصيد المتاح: {formatILS(selectedBalance?.balance)} ₪</span>
+          <button type="submit" className="finance-btn primary" disabled={saving || loading || !form.amount || !form.deductHomeCash || (form.party === "home" && !form.homeRecipient)}>{saving ? <LoaderCircle size={18} className="finance-ledger-spinner" /> : <Check size={18} />}{request.current ? "إعادة المحاولة" : "تم التسليم"}</button>
+        </div>
+        {message ? <div className="finance-ledger-message" role="status">{message}</div> : null}
+      </form>);
+  if (action) return <>
+    {error && <p role="alert">{error}</p>}
+    {loading && <p role="status">جاري التحميل…</p>}
+    {data && payoutForm}
+  </>;
   return <section className="profit-distribution" aria-label="توزيع الأرباح" aria-busy={loading}>
     <div className="home-cash-heading"><h2><Banknote size={20} />توزيع الأرباح</h2>
       <button type="button" className="finance-ledger-icon-btn" title="تحديث" aria-label="تحديث الأرباح" disabled={loading || saving} onClick={reload}><RefreshCw size={18} /></button>
@@ -95,19 +123,7 @@ export default function ProfitDistributionPanel({ orders = [] }) {
           </dl>
         </section>;
       })}</div>
-      <form className="profit-payout-form" onSubmit={submit}>
-        <h3>تسليم أرباح</h3>
-        <fieldset className={form.party === "home" ? "has-home-recipient" : ""} disabled={saving || loading || !!request.current}>
-          <label>الطرف<select value={form.party} onChange={(event) => change("party", event.target.value)}>{PROFIT_PARTIES.map((party) => <option key={party.value} value={party.value}>{party.label}</option>)}</select></label>
-          {form.party === "home" ? <label>مستلم أرباح البيت<select required value={form.homeRecipient} onChange={(event) => change("homeRecipient", event.target.value)}><option value="" disabled>اختاري</option>{HOME_PROFIT_RECIPIENTS.map((recipient) => <option key={recipient.value} value={recipient.value}>{recipient.label}</option>)}</select></label> : null}
-          <label>المبلغ المسلّم (₪)<input type="number" min="0.01" step="0.01" required value={form.amount} onChange={(event) => change("amount", event.target.value)} /></label>
-          <label>خصم من مصاري البيت<select required value={form.deductHomeCash} onChange={(event) => change("deductHomeCash", event.target.value)}><option value="" disabled>اختاري</option><option value="yes">نعم</option><option value="no">لا</option></select></label>
-        </fieldset>
-        <div className="profit-payout-submit"><span className="finance-muted">الرصيد المتاح: {formatILS(selectedBalance?.balance)} ₪</span>
-          <button type="submit" className="finance-btn primary" disabled={saving || loading || !form.amount || !form.deductHomeCash || (form.party === "home" && !form.homeRecipient)}>{saving ? <LoaderCircle size={18} className="finance-ledger-spinner" /> : <Check size={18} />}{request.current ? "إعادة المحاولة" : "تم التسليم"}</button>
-        </div>
-        {message ? <div className="finance-ledger-message" role="status">{message}</div> : null}
-      </form>
+      {payoutForm}
       <div className="profit-orders-heading"><h3>أرباح الطلبيات</h3><input type="search" aria-label="بحث في أرباح الطلبيات" placeholder="بحث عن طلبية..." value={search} onChange={(event) => setSearch(event.target.value)} /></div>
       <div className="finance-ledger-scroll" tabIndex={0} role="region" aria-label="أرباح الطلبيات">
         <table className="profit-table"><thead><tr><th>الطلبية</th><th>التسويق (₪)</th><th>الربح للتوزيع (₪)</th>{PROFIT_PARTIES.map((party) => <th key={party.value}>{party.label} (₪)</th>)}</tr></thead>

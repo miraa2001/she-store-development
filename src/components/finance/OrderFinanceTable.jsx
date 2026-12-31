@@ -4,7 +4,7 @@ import { formatDMY } from "../../lib/dateFormat";
 import { formatILS } from "../../lib/orders";
 import { calculateOrderFinanceProfit, parseFinanceAmount, saveOrderFinance } from "../../lib/finance";
 
-function OrderFinanceRow({ order, postalFeeAvailable, miscDeductionAvailable, onSaved }) {
+export function OrderFinanceRow({ lock, dialog, order, postalFeeAvailable, miscDeductionAvailable, onSaved }) {
   const [spent, setSpent] = useState(String(order.spent));
   const [postalFee, setPostalFee] = useState(String(order.postalFee ?? ""));
   const [miscDeduction, setMiscDeduction] = useState(String(order.miscDeduction ?? 0));
@@ -45,6 +45,7 @@ function OrderFinanceRow({ order, postalFeeAvailable, miscDeductionAvailable, on
   async function save() {
     if (saving || !postalFeeAvailable) return;
     setSaving(true);
+    lock?.(true);
     setMessage("");
     setFailed(false);
     try {
@@ -56,9 +57,21 @@ function OrderFinanceRow({ order, postalFeeAvailable, miscDeductionAvailable, on
       setMessage(error?.message || "تعذر الحفظ. حاولي مرة أخرى.");
     } finally {
       setSaving(false);
+      lock?.(false);
     }
   }
 
+  if (dialog) return <>
+    <fieldset disabled={saving || !postalFeeAvailable}>
+      {[["المصروف",spent,setSpent],["رسوم البريد",postalFee,setPostalFee],["خربشات",miscDeduction,setMiscDeduction]].map(([label,value,setter]) =>
+        <label key={label}>{label} (₪)<input type="number" min="0" step="0.01" inputMode="decimal" value={value}
+          disabled={setter===setMiscDeduction && !miscDeductionAvailable} onChange={e=>changeValue(setter,e.target.value)}/></label>)}
+    </fieldset>
+    {dialog({profit, marketingFee: order.marketingFee})}
+    {message && <p role={failed?"alert":"status"}>{message}</p>}
+    <footer><button disabled={saving || !dirty} onClick={reset}>استعادة</button>
+      <button disabled={saving || !dirty || !postalFeeAvailable} onClick={save}>{saving?"جاري الحفظ…":"حفظ التكاليف"}</button></footer>
+  </>;
   return (
     <tr data-order-id={order.id} className={dirty ? "finance-ledger-row-dirty" : ""}>
       <th scope="row" className="finance-ledger-order">{order.name}</th>
