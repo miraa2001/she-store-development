@@ -1,3 +1,4 @@
+import { previewRoute, hashSearch } from "../../lib/previewRoute";
 import sheStoreLogoSrc from "../../assets/She Store Logo - Upscaled.png";
 
 export default function SheStoreLogo({
@@ -22,7 +23,7 @@ export default function SheStoreLogo({
   }
 
   return (
-    <a href={href} className={className} aria-label={ariaLabel}>
+    <a href={previewRoute(href,hashSearch())} className={className} aria-label={ariaLabel}>
       {image}
     </a>
   );

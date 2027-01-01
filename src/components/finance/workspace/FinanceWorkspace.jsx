@@ -52,7 +52,13 @@ export default function FinanceWorkspace({ redesign = false, embedded = false })
     refresh();
   }
   const closeActions = () => setActionsOpen(false);
-  const changeTab = (view) => { setActionsOpen(false); navigate({ pathname: location.pathname, search: `?${redesign ? "redesign" : "workspace"}=1&view=${view}` }); };
+  const changeTab = (view) => {
+    setActionsOpen(false);
+    const params = new URLSearchParams(location.search);
+    params.delete("tab");
+    params.set("view",view);
+    navigate({ pathname: location.pathname, search: params.toString() });
+  };
   const openParty = (party) => { setSelectedParty(party); changeTab("profits"); };
 
   if (profile.loading) return <SessionLoader />;
@@ -61,12 +67,12 @@ export default function FinanceWorkspace({ redesign = false, embedded = false })
   const Frame = redesign ? PickupFrame : PlainFrame;
   const Content = redesign ? "div" : "main";
   const Heading = redesign ? "div" : "header";
-  const actions = ACTIONS.map(action => redesign && action.href==="#/pickup-dashboard" ? {...action,href:action.href+"?redesign=1"} : action);
+  const actions = ACTIONS.map(action => ({...action, href:previewRoute(action.href,location.search)}));
   return <Frame title="المالية" activePage="finance" role={profile.role} embedded={embedded}>
     <div className={`fw-workspace ${redesign ? "fw-preview" : ""} ${embedded ? "fw-embedded" : ""}`} dir="rtl">
-    {!redesign && !embedded ? <header className="fw-site-header"><div className="fw-site-brand"><SheStoreLogo className="fw-logo" imageClassName="fw-logo-image" /><strong>شي ستور</strong></div><nav aria-label="القائمة الرئيسية"><a href="#/orders">الطلبيات</a><a href="#/pickup-dashboard">نقاط الاستلام</a><a href="#/finance?workspace=1" aria-current="page">المالية</a></nav><a className="fw-legacy-link" href="#/finance">المالية الحالية</a></header> : null}
+    {!redesign && !embedded ? <header className="fw-site-header"><div className="fw-site-brand"><SheStoreLogo className="fw-logo" imageClassName="fw-logo-image" /><strong>شي ستور</strong></div><nav aria-label="القائمة الرئيسية"><a href={previewRoute("#/orders",location.search)}>الطلبيات</a><a href={previewRoute("#/pickup-dashboard",location.search)}>نقاط الاستلام</a><a href="#/finance?workspace=1" aria-current="page">المالية</a></nav><a className="fw-legacy-link" href="#/finance?legacy=1">المالية الحالية</a></header> : null}
     <Content className="fw-main">
-      <Heading className="fw-heading"><div>{redesign && <span className="m5-label">آخر تحديث</span>}{!redesign && <><div className="fw-heading-eyebrow">شي ستور <span>معاينة</span></div><h1>المساحة المالية</h1></>}</div><div className="fw-heading-meta"><span>{data ? `آخر تحديث ${formatDateTime(data.snapshotAt)}` : ""}</span>{redesign && <button className="m5-quick" aria-expanded={actionsOpen} onClick={()=>setActionsOpen(!actionsOpen)}><Plus size={18}/>عمليات مالية</button>}{redesign && <a className="m5-original" href="#/finance">المالية الحالية</a>}<button className="fw-icon-button" disabled={loading} onClick={refresh} aria-label="تحديث البيانات المالية" title="تحديث"><RefreshCw size={18} className={loading ? "fw-spin" : ""} /></button></div></Heading>
+      <Heading className="fw-heading"><div>{redesign && <span className="m5-label">آخر تحديث</span>}{!redesign && <><div className="fw-heading-eyebrow">شي ستور <span>معاينة</span></div><h1>المساحة المالية</h1></>}</div><div className="fw-heading-meta"><span>{data ? `آخر تحديث ${formatDateTime(data.snapshotAt)}` : ""}</span>{redesign && <button className="m5-quick" aria-expanded={actionsOpen} onClick={()=>setActionsOpen(!actionsOpen)}><Plus size={18}/>عمليات مالية</button>}{redesign && <a className="m5-original" href="#/finance?legacy=1">المالية الحالية</a>}<button className="fw-icon-button" disabled={loading} onClick={refresh} aria-label="تحديث البيانات المالية" title="تحديث"><RefreshCw size={18} className={loading ? "fw-spin" : ""} /></button></div></Heading>
       <nav className="fw-tabs" aria-label="أقسام المالية">{TABS.map(({ id, label, icon: Icon }) => <button key={id} aria-current={activeTab === id ? "page" : undefined} onClick={event => {
           changeTab(id);
           if (redesign) event.currentTarget.scrollIntoView({block:"nearest",inline:"nearest"});
@@ -96,7 +102,7 @@ export default function FinanceWorkspace({ redesign = false, embedded = false })
         </div>
       </> : null}
     </Content>
-    <div className={"fw-mobile-actions"+(actionsOpen?" is-open":"")}>{actionsOpen ? <nav onClick={redesign ? closeActions : undefined} aria-label="عمليات مالية">{actions.map(({ label, href, icon: Icon }) => <a key={label} href={href} onClick={e=>{if(redesign && href.includes("tab=")){e.preventDefault();openAction(href.endsWith("cash")?"expense":"payout");}}}><Icon size={18} />{label}</a>)}</nav> : null}<button className="fw-fab" title="عمليات مالية" aria-label={actionsOpen ? "إغلاق العمليات المالية" : "فتح العمليات المالية"} aria-expanded={actionsOpen} onClick={() => setActionsOpen((value) => !value)}>{actionsOpen ? <X size={23} /> : <Plus size={23} />}</button></div>
+    <div className={"fw-mobile-actions"+(actionsOpen?" is-open":"")}>{actionsOpen ? <nav onClick={redesign ? closeActions : undefined} aria-label="عمليات مالية">{actions.map(({ label, href, icon: Icon }) => <a key={label} href={href} onClick={e=>{if(redesign && href.includes("tab=")){e.preventDefault();openAction(href.includes("?tab=cash")?"expense":"payout");}}}><Icon size={18} />{label}</a>)}</nav> : null}<button className="fw-fab" title="عمليات مالية" aria-label={actionsOpen ? "إغلاق العمليات المالية" : "فتح العمليات المالية"} aria-expanded={actionsOpen} onClick={() => setActionsOpen((value) => !value)}>{actionsOpen ? <X size={23} /> : <Plus size={23} />}</button></div>
   </div></Frame>;
 }
 

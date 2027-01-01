@@ -1,6 +1,6 @@
 import { useFeedback } from "../components/redesign/feedback";
 import { useLocationCounts, countWaiting, PickupFrame, PickupWorkspace, CollectionsWorkspace } from "../components/redesign/PickupWorkspace";
-import { previewRoute } from "../lib/previewRoute";
+import { previewEnabled, previewRoute } from "../lib/previewRoute";
 import { useCollectionReview } from "../components/redesign/PickupTable";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -84,7 +84,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
   const [transferDialog, setTransferDialog] = useState(null);
   const [transferBusy, setTransferBusy] = useState(false);
   const location = useLocation();
-  const preview = new URLSearchParams(location.search).get("redesign") === "1";
+  const preview = previewEnabled(location.search);
   const { notify } = useFeedback(preview);
   const [reviewCollection, reviewDialog] = useCollectionReview();
   const reportCounts = useLocationCounts();
@@ -741,7 +741,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
 
   if (profile.loading) {
     return (
-      <div className="homepickup-page homepickup-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined} dir="rtl">
+      <div className="homepickup-page homepickup-state" data-gate={previewEnabled(location.search) || undefined} dir="rtl">
         <SessionLoader />
       </div>
     );
@@ -749,7 +749,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
 
   if (!profile.authenticated) {
     return (
-      <div className="homepickup-page homepickup-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined} dir="rtl">
+      <div className="homepickup-page homepickup-state" data-gate={previewEnabled(location.search) || undefined} dir="rtl">
         <div className="homepickup-note homepickup-note-danger">
           <h2>لا توجد جلسة نشطة</h2>
           <p>يلزم تسجيل الدخول أولًا.</p>
@@ -763,7 +763,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
 
   if (!isRahaf && !isReemOrRawand) {
     return (
-      <div className="homepickup-page homepickup-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined} dir="rtl">
+      <div className="homepickup-page homepickup-state" data-gate={previewEnabled(location.search) || undefined} dir="rtl">
         <div className="homepickup-note homepickup-note-danger">
           <h2>لا توجد صلاحية</h2>
           <p>هذه الصفحة متاحة لرهف، ريم، وروند فقط.</p>

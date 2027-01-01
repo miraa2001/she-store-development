@@ -26,6 +26,7 @@ const pages = [
 const byId = Object.fromEntries(pages.map((p) => [p.id, p]));
 
 function Dashboard() {
+  const { search } = useLocation();
   const targetRoute = (pageId) => {
     if (pageId === "index") return "/orders";
     if (pageId === "pickup-dashboard") return "/pickup-dashboard";
@@ -50,13 +51,13 @@ function Dashboard() {
       <section className="hero quick-links">
         <h2>النسخة الجديدة الجاري نقلها</h2>
         <div className="quick-actions">
-          <Link to="/orders" className="btn">
+          <Link to={previewRoute("/orders", search)} className="btn">
             فتح الطلبات (React Native)
           </Link>
-          <Link to="/pickup-dashboard" className="btn">
+          <Link to={previewRoute("/pickup-dashboard", search)} className="btn">
             فتح لوحة الاستلام (React Native)
           </Link>
-          <Link to="/legacy/index" className="btn btn-ghost">
+          <Link to={previewRoute("/legacy/index", search)} className="btn btn-ghost">
             فتح الصفحة القديمة
           </Link>
         </div>
@@ -67,7 +68,7 @@ function Dashboard() {
           <article key={page.id} className="card">
             <h2>{page.title}</h2>
             <p>{page.note}</p>
-            <Link to={targetRoute(page.id)} className="btn">
+            <Link to={previewRoute(targetRoute(page.id), search)} className="btn">
               فتح
             </Link>
           </article>
@@ -83,7 +84,7 @@ function LegacyFrame() {
   const target = byId[page || ""];
 
   if (!target) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={previewRoute("/", location.search)} replace />;
   }
 
   const src = `legacy/${target.file}${location.search || ""}`;
@@ -96,7 +97,7 @@ function LegacyFrame() {
           <p>{target.note}</p>
         </div>
         <div className="legacy-actions">
-          <Link to="/" className="btn btn-ghost">
+          <Link to={previewRoute("/", search)} className="btn btn-ghost">
             رجوع
           </Link>
           <a className="btn" href={src} target="_blank" rel="noreferrer">

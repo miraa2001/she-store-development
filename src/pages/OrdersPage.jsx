@@ -1,5 +1,5 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { previewRoute } from "../lib/previewRoute";
+import { previewEnabled, previewRoute } from "../lib/previewRoute";
 import { useLocation, useNavigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { Archive, Package, ShoppingBag, UserPlus, Users } from "lucide-react";
@@ -1743,8 +1743,8 @@ export default function OrdersPage() {
     !lightbox.open &&
     !ordersMenuOpen;
 
-  const preview = new URLSearchParams(location.search).get("redesign") === "1" ||
-    (import.meta.env.DEV && import.meta.env.VITE_ENABLE_REDESIGN === "true");
+  const preview = previewEnabled(location.search);
+
   const redesign = preview && allowedTabs.includes(activeTab);
   useEffect(() => {
     if (preview) {
@@ -1837,7 +1837,7 @@ export default function OrdersPage() {
               <a
                 key={item.id}
                 className={`app-sidebar-link ${isSidebarItemActive(item.href) ? "active" : ""}`}
-                href={item.href}
+                href={previewRoute(item.href, location.search)}
                 onClick={() => setGlobalOpen(false)}
               >
                 <AppNavIcon name={item.icon} className="icon" />

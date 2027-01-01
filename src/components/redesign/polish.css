@@ -74,11 +74,11 @@
   .ss-v2 .fw-preview .fw-main .fw-tabs { gap:4px;scrollbar-width:thin }
 }
 @media(max-width:800px){
-  .ss-v2 .ops-line nav[aria-label] { display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));width:100% }
-  .ss-v2 .ops-line nav[aria-label] button:only-child { grid-column:1/-1 }
-  .ss-v2 .ops-line nav[aria-label] button { min-width:0;min-height:42px;line-height:1.6;padding:7px 4px;overflow-wrap:anywhere;justify-content:center }
-  .ss-v2 .ops-line nav:not([aria-label]) { flex:1 1 auto;min-width:0 }
-  .ss-v2 .ops-line nav:not([aria-label]) button { min-height:40px }
+  .ss-v2 .ops-line nav.ops-locations { display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));width:100% }
+  .ss-v2 .ops-line nav.ops-locations button:only-child { grid-column:1/-1 }
+  .ss-v2 .ops-line nav.ops-locations button { min-width:0;min-height:42px;line-height:1.6;padding:7px 4px;overflow-wrap:anywhere;justify-content:center }
+  .ss-v2 .ops-line nav:not(.ops-locations) { flex:1 1 auto;min-width:0 }
+  .ss-v2 .ops-line nav:not(.ops-locations) button { min-height:40px }
   .ss-v2 .ops-line .ops-search label,.ss-v2 .ops-line select { min-height:44px }
   .ss-v2 .ops-line .ops-search button { min-height:42px }
   .ss-v2 .ops-stats small,.ss-v2 .metric small,.ss-v2 .top small,.ss-v2 .fw-preview .fw-main .fw-event-description { font-size:12px;line-height:1.7 }
@@ -100,9 +100,9 @@
   .ss-v2 main,.ss-v2 dialog,.ss-v2 .fw-preview { scroll-padding-bottom:80px }
 }
 @media(max-width:480px){
-  .ss-v2 .ops-line nav[aria-label]{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .ss-v2 .ops-line nav[aria-label] button:last-child:nth-child(odd){grid-column:1/-1}
-  .ss-v2 .ops-line nav[aria-label] button {font-size:13px;gap:7px}
+  .ss-v2 .ops-line nav.ops-locations{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ss-v2 .ops-line nav.ops-locations button:last-child:nth-child(odd){grid-column:1/-1}
+  .ss-v2 .ops-line nav.ops-locations button {font-size:13px;gap:7px}
   .ss-v2 .fw-preview .fw-main .fw-tabs { display:flex;flex-wrap:wrap;row-gap:2px;column-gap:3px;overflow:visible }
   .ss-v2 .fw-preview .fw-main .fw-tabs button { flex:1 0 23%;padding:7px 1px;font-size:12px;min-width:0;white-space:normal;gap:2px;line-height:1.6 }
   .ss-v2 .fw-preview .fw-main .fw-tabs button svg { display:none }
@@ -160,7 +160,7 @@
   .ss-v2 .ops-stats>div small { line-height:1.55 }
   .ss-v2 .ops-line .ops-search { min-width:0 }
   .ss-v2 .ops-search input[type=search] { min-width:0 }
-  .ss-v2 .ops-line nav:not([aria-label]) { flex:1 1 100% }
+  .ss-v2 .ops-line nav:not(.ops-locations) { flex:1 1 100% }
   .ss-v2 .ops-line nav button[aria-pressed] { padding-inline:4px;gap:4px }
   .ss-v2 .fw-preview .fw-main .fw-filters label:has(input[type=date]) { flex:1 1 100% }
 }
@@ -203,7 +203,7 @@
   .ss-v2 .metric i { font-size:12px }
   .ss-v2 .tools .square { min-width:40px;min-height:40px }
   .ss-v2 .search input { min-width:0 }
-  .ss-v2 .ops-line nav[aria-label] button b { margin:0;min-width:21px }
+  .ss-v2 .ops-line nav.ops-locations button b { margin:0;min-width:21px }
   .pc-overlay .pc-window .pc-steps button { font-size:12px }
   .pc-overlay .pc-window .pc-head button { min-width:42px }
   .ss-v2 .fw-preview .fw-tabs button[aria-current] { border-color:var(--p) }

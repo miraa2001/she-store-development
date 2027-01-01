@@ -1,3 +1,4 @@
+import { previewRoute, hashSearch } from "../../../lib/previewRoute";
 import { Shares } from "./FinanceActions";
 import { getOrderProfitFields } from "../../../lib/orders";
 import { useState } from "react";
@@ -28,7 +29,7 @@ export function ProfitProfiles({ openAction, data, selected, onSelect, preview =
       </button>;
     })}</div>
     {balance ? <section className="fw-section">
-      <div className="fw-section-heading"><h2>الملف المالي · {partyName(selected)}</h2><a className="fw-command" href="#/finance?tab=profits" onClick={e=>{if(preview){e.preventDefault();openAction("payout",{party:selected});}}}><Banknote size={17} />تسليم أرباح</a></div>
+      <div className="fw-section-heading"><h2>الملف المالي · {partyName(selected)}</h2><a className="fw-command" href={previewRoute("#/finance?tab=profits",hashSearch())} onClick={e=>{if(preview){e.preventDefault();openAction("payout",{party:selected});}}}><Banknote size={17} />تسليم أرباح</a></div>
       <dl className="fw-profile-stats"><div><dt>الأرباح قبل المخصومات</dt><dd><Money value={(Math.round(Number(balance.earned) * 100) + Math.round(deductions * 100)) / 100} /></dd></div><div><dt>المخصومات</dt><dd><Money value={deductions} /></dd></div><div><dt>تم تسليمه</dt><dd><Money value={balance.paid} /></dd></div><div><dt>المتبقي</dt><dd><Money value={balance.balance} /></dd></div></dl>
       <h3>استحقاقات الطلبيات</h3><div className="fw-table-scroll"><table><thead><tr><th>الطلبية</th><th>الحصة بعد المخصومات</th><th>المخصومات</th></tr></thead><tbody>{data.accruals.map((row) => <tr key={row.order_id}><th scope="row">{row.order_name}</th><td><Money value={row[`${selected}_profit`]} /></td><td><Money value={row[`${selected}_deduction`]} /></td></tr>)}</tbody></table></div>
       <h3>سجل التسليم</h3><div className="fw-table-scroll"><table><thead><tr><th>التاريخ</th><th>المستلم</th><th>المبلغ</th><th>من مصاري البيت</th><th>ملاحظة</th></tr></thead><tbody>{payouts.map((row) => <tr key={row.id}><td>{formatDateTime(row.created_at)}</td><th scope="row">{HOME_PROFIT_RECIPIENTS.find((person) => person.value === row.home_recipient)?.label || partyName(row.party)}</th><td><Money value={row.amount} /></td><td>{row.deduct_home_cash ? "نعم" : "لا"}</td><td>{row.note || "غير مسجّلة"}</td></tr>)}</tbody></table>{!payouts.length ? <Empty /> : null}</div>
@@ -41,7 +42,7 @@ export function OrderProfitability({ openAction, orders, compact = false, previe
   const visible = orders.filter((order) => (order.order_name || "").toLowerCase().includes(search.trim().toLowerCase()));
   const category = (order) => order.order_type === "iherb" ? "iHerb · سابق" : ({ normal: "شحن سريع", electronics: "الكترونيات", makeup: "ميكب" }[order.shein_type] || "غير محدد");
   return <section className="fw-section">
-    <div className="fw-section-heading"><h2>ربحية الطلبيات</h2>{!compact ? <input aria-label="بحث في الطلبيات" type="search" value={search} placeholder="بحث عن طلبية" onChange={(event) => setSearch(event.target.value)} /> : <a href={preview ? "#/finance?redesign=1&view=orders" : "#/finance?workspace=1&view=orders"}>كل الطلبيات<ChevronLeft size={16} /></a>}</div>
+    <div className="fw-section-heading"><h2>ربحية الطلبيات</h2>{!compact ? <input aria-label="بحث في الطلبيات" type="search" value={search} placeholder="بحث عن طلبية" onChange={(event) => setSearch(event.target.value)} /> : <a href={previewRoute("#/finance?view=orders",hashSearch())}>كل الطلبيات<ChevronLeft size={16} /></a>}</div>
     <div className="fw-order-head" aria-hidden="true"><span>الطلبية / تاريخ الطلب</span><span>قيمة المشتريات</span><span>التكاليف</span><span>صافي الربح</span></div>
     {(compact ? visible.slice(0, 4) : visible).map((order) => <details key={order.id} className="fw-order">
       <summary><span className="fw-order-name"><strong>{order.order_name}</strong><small>{category(order)} · {order.order_date ? formatDMY(order.order_date) : "تاريخ الطلب غير مسجّل"}</small></span><span><span className="fw-mobile-label">قيمة المشتريات</span><Money value={order.sales} /></span><span><span className="fw-mobile-label">التكاليف</span><Money value={order.costs} /></span><span className="fw-order-net"><span className="fw-mobile-label">صافي الربح</span><Money value={order.net} /><ChevronLeft size={16} /></span></summary>
@@ -70,7 +71,7 @@ export function PaymentWorkspace({ data, mode }) {
   return <section className="fw-section">
     <div className="fw-section-heading"><h2>{mode === "debt" ? "الديون" : "بانتظار التحصيل"}</h2><span className="fw-muted">لقطة حالية · {formatDateTime(data.snapshotAt)}</span></div>
     <div className="fw-location-filters" aria-label="نقطة الاستلام"><button aria-pressed={!location} onClick={() => setLocation("")}>الكل<Money value={moneySum(candidates, field)} /></button>{groups.map((group) => <button key={group.location} aria-pressed={location === group.location} onClick={() => setLocation(group.location)}>{group.location}<Money value={group[field]} /></button>)}</div>
-    <div className="fw-section-heading"><input type="search" aria-label="بحث باسم الزبون أو الطلبية" placeholder="اسم الزبون أو الطلبية" value={search} onChange={(event) => setSearch(event.target.value)} />{mode !== "debt" ? <a href="#/pickup-dashboard" className="fw-command"><Wallet size={17} />تحصيل المبالغ</a> : null}</div>
+    <div className="fw-section-heading"><input type="search" aria-label="بحث باسم الزبون أو الطلبية" placeholder="اسم الزبون أو الطلبية" value={search} onChange={(event) => setSearch(event.target.value)} />{mode !== "debt" ? <a href={previewRoute("#/pickup-dashboard",hashSearch())} className="fw-command"><Wallet size={17} />تحصيل المبالغ</a> : null}</div>
     {filtered.map((row) => {
       const payments = data.payments.filter((payment) => row.instant ? payment.instant_pickup_id === row.id : payment.purchase_id === row.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
       return <details className="fw-payment" key={row.key}><summary><span><strong>{row.customer_name}</strong><small>{row.orderName}</small></span><span>{row.picked_up ? "تم الاستلام" : "لم يتم الاستلام"}</span><span><small>{mode === "debt" ? "المتبقي على الزبون" : "المبلغ للتحصيل"}</small><Money value={row[field]} /></span><ChevronLeft size={17} /></summary>
@@ -90,7 +91,7 @@ export function FinancialTimeline({ openAction, data, compact = false, preview =
     && (!term || [row.customer_name, row.order_name, row.note, row.actor_email, kinds[row.kind]].some(value=>value?.includes(term.trim()))));
   const visible = compact ? rows.slice(0, preview ? 3 : 4) : rows;
   let previousDate = "";
-  return <section className="fw-section"><div className="fw-section-heading"><h2>{compact ? "آخر الحركات" : "السجل المالي · السجل السابق"}</h2>{compact ? <a href={preview ? "#/finance?redesign=1&view=timeline" : "#/finance?workspace=1&view=timeline"}>كل الحركات<ChevronLeft size={16} /></a> : null}</div>
+  return <section className="fw-section"><div className="fw-section-heading"><h2>{compact ? "آخر الحركات" : "السجل المالي · السجل السابق"}</h2>{compact ? <a href={previewRoute("#/finance?view=timeline",hashSearch())}>كل الحركات<ChevronLeft size={16} /></a> : null}</div>
     {!compact ? <div className="fw-filters">{preview && <label>بحث في السجل<input type="search" placeholder="زبون أو طلبية أو ملاحظة" value={term} onChange={e=>setTerm(e.target.value)}/></label>}<label>نوع العملية<select value={kind} onChange={(event) => setKind(event.target.value)}><option value="">الكل</option>{Object.entries(kinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label>من<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label><label>إلى<input type="date" value={to} min={from} onChange={(event) => setTo(event.target.value)} /></label></div> : null}
     <div className="fw-timeline">{visible.map((row) => {
       const date = formatDMY(row.created_at);

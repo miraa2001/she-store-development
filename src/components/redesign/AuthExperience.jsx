@@ -1,3 +1,4 @@
+import { previewRoute, hashSearch } from "../../lib/previewRoute";
 import { ArrowLeft, Eye, EyeOff, UserRound, LockKeyhole, LoaderCircle, Check } from "lucide-react";
 import logo from "../../assets/She Store Logo - Upscaled.png";
 import "./auth-experience.css";
@@ -13,7 +14,7 @@ function Brand({ home=false }){
         <path d="M-20 92Q192 70 226 -35M-20 101Q196 77 234 -35"/>
       </g>
     </svg>
-    {home ? <a href="#/?redesign=1" aria-label="الصفحة الرئيسية"><img src={logo} alt="She Store"/></a> : <img src={logo} alt="She Store"/>}
+    {home ? <a href={previewRoute("#/", hashSearch())} aria-label="الصفحة الرئيسية"><img src={logo} alt="She Store"/></a> : <img src={logo} alt="She Store"/>}
   </div>;
 }
 

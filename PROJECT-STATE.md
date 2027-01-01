@@ -1,13 +1,13 @@
 # She Store Project State
 
-## Current milestone
-
-7A/7B together: opt-in publication on main. Default interface and legacy routes retained.
+8B: redesign by default for all roles. Rollback: set REDESIGN_DEFAULT=false in src/lib/previewRoute.js and redeploy.
+Use ?legacy=1 for original UI, ?redesign=1 for explicit redesign, ?workspace=1 for standalone Finance. Pages links normalize before HashRouter.
+Isolated navigation checks: tests/auth-preview.browser.mjs, tests/pickup-preview.browser.cjs and tests/finance-workspace.browser.mjs.
 7B: preview-scoped redesign/polish.css, accessible names and loading announcements.
 Local review (56 views, 5 widths) and fixture scripts stay outside Pages. 194 tests and
 production build passed; 509 kB Orders warning remains. No database operations.
 7A: App.jsx lazy routes + SessionLoader. main.jsx imports redesign/font.css.
-src/components/redesign/feedback.js: opt-in RTL modal feedback; preserve default native dialogs.
+src/components/redesign/feedback.js: RTL modal feedback; preserve legacy native dialogs.
 Matched Vite builds, initial gzip JS including page dependencies: 388507 bytes before,
 148847 Welcome / 111557 Login after. Orders lazy chunk 509 kB warning, threshold unchanged.
 Chrome confirmed direct font downloads and rendering, auth, pickups, cancel/confirm and errors.
@@ -16,7 +16,7 @@ including home.html login next, not the standard preview menus. No live data ope
 
 Milestone 6: local opt-in auth screens, session loader, access states and order dialogs.
 src/components/redesign/AuthExperience.jsx, auth-experience.css and src/lib/previewRoute.js.
-Use /#/?redesign=1 or /#/login?redesign=1. Default routes retain original screens.
+Use /#/?legacy=1 or /#/login?legacy=1 for original screens.
 Keep session checks, roles, next normalization and destinations in existing controllers.
 tests/auth-preview.browser.mjs: use dummy Vite below, AUTH_PLAYWRIGHT and AUTH_CHROME.
 Passed 1440/768/390/320px, mock sign-in, blocked account, next, permissions, legacy login,
@@ -27,7 +27,7 @@ Verified JS, final scoped CSS, hashed Arabic font and report export chunk on Pag
 FinanceActions.jsx hosts RTL dialogs; ActionConfirmation.jsx provides in-dialog review.
 Reuse HomeCashPanel, ProfitDistributionPanel, OrderFinanceRow and OrdersPage save handlers.
 Only Rahaf can access Finance actions. Payout retry IDs, explicit cash choice and guards stay intact.
-Use /#/finance?redesign=1&view=overview; workspace=1 and default remain separate.
+Use /#/finance?view=overview; workspace=1 remains separate.
 FinancePage selects FinanceWorkspace, sharing PickupFrame with Milestone 4.
 src/components/finance/workspace/FinanceOverview.jsx and finance-preview.css scope preview visuals.
 Preserve roles, separate debt and collections, use transaction
@@ -41,15 +41,14 @@ expense failure/retry and profile checks passed. Desktop expense grid fixed and 
 after build. Fresh production build passed with final CSS. Isolated dist checks verified
 legacy, workspace and redesign paths. No fixture auth or mock API in dist. Only the isolated
 preview rejects writes; production uses existing handlers. No live writes or reconciliation.
-Milestones 1-3 established the Orders preview. Regular visitors retain the original interface.
+Milestones 1-3 established the Orders redesign.
 Preserve pre-existing uncommitted Finance work.
 
 ## Architecture
 
-- React/Vite, Arabic RTL, hash routes. Pickup preview requires `?redesign=1` inside the hash.
-- Preview routes: `/#/pickup-dashboard?redesign=1` and `/#/collections?redesign=1`.
+- React/Vite, Arabic RTL, hash routes. Explicit interface preferences travel inside the hash.
 - Existing page controllers retain data loading, readiness, permissions and actions.
-- Preview components render those controllers' data; regular visitors retain the legacy UI.
+- Redesigned components render those controllers' data; legacy routes retained.
 - Dashboard links accept tab=home, pickup, nablus or delivery alongside redesign=1.
 - Authorized locations count waiting purchases across eligible orders using the existing
   order-loading query. Unvisited locations have no badge. Transfers invalidate cached counts.

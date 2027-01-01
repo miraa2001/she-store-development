@@ -1,3 +1,4 @@
+import { previewRoute, hashSearch } from "../../lib/previewRoute";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Menu, ChevronLeft, LogOut, Package, Wallet, Truck, House, MapPin, Banknote, RefreshCw, Search, List, Columns2, Boxes, CheckCircle, Clock, Receipt } from "lucide-react";
 import logo from "../../assets/She Store Logo - Upscaled.png";
@@ -35,9 +36,9 @@ export function PickupFrame({ activePage, role, title, tabs=[], current, change,
     <label>مساحة العمل</label>
     {links.map(item=>{
       const Icon = item.id==="orders"?Package:item.id==="finance"?Wallet:Truck;
-      return <a key={item.id} className={(item.id===activePage || (item.id==="pickup-dashboard" && current))?"active":""} href={item.href+(item.href.includes("?")?"&":"?")+"redesign=1"} onClick={()=>setMenu(false)}><Icon/>{item.label}</a>;
+      return <a key={item.id} className={(item.id===activePage || (item.id==="pickup-dashboard" && current))?"active":""} href={previewRoute(item.href, hashSearch())} onClick={()=>setMenu(false)}><Icon/>{item.label}</a>;
     })}
-    {role==="rahaf" && <a className={title==="التحصيل"?"active":""} onClick={()=>setMenu(false)} href="#/collections?redesign=1"><Banknote/>التحصيل</a>}
+    {role==="rahaf" && <a className={title==="التحصيل"?"active":""} onClick={()=>setMenu(false)} href={previewRoute("#/collections", hashSearch())}><Banknote/>التحصيل</a>}
     <div className="profile flex"><span className="avatar">{getRoleLabel(role)[0]}</span>{getRoleLabel(role)}
       <IconButton icon={LogOut} label="تسجيل الخروج" onClick={()=>signOutAndRedirect()}/></div>
   </aside>;
@@ -48,7 +49,7 @@ export function PickupFrame({ activePage, role, title, tabs=[], current, change,
     </header>
     <div className="wrap"><main>
       <div className="ops-line"><h1>{title}</h1>
-        {!!tabs.length && <nav aria-label="مواقع الاستلام">{tabs.map(id=>{
+        {!!tabs.length && <nav className="ops-locations" aria-label="مواقع الاستلام">{tabs.map(id=>{
           const Icon=id==="home"?House:id==="delivery"?Truck:MapPin;
           return <button key={id} aria-pressed={current===id} onClick={()=>change(id)}><Icon/>{config[id].label}
             {counts[id]!=null && <b title="بانتظار الاستلام · آخر تحديث">{counts[id]}</b>}</button>

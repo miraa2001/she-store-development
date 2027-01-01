@@ -503,7 +503,7 @@ export default function LoginPage() {
 
         <div className="login-logo-wrap">
           <SheStoreLogo
-            href="#/"
+            href={previewRoute("#/",location.search)}
             className="she-store-logo-link login-logo-link"
             imageClassName="she-store-logo-img login-logo-img"
             ariaLabel="She-Store Home"

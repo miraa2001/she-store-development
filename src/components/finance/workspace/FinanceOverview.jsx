@@ -1,3 +1,4 @@
+import { previewRoute, hashSearch } from "../../../lib/previewRoute";
 import { useId } from "react";
 import { Wallet, HandCoins, Users, ChevronLeft, Plus, List } from "lucide-react";
 import { PROFIT_PARTIES } from "../../../lib/profits";
@@ -41,7 +42,7 @@ export default function FinanceOverview({ openAction, data, changeTab, openParty
         <small>رصيد الصندوق بعد آخر حركة</small>
         <CashHistory timeline={data.timeline}/>
         <div className="fw-cash-footer">
-          <a href="#/finance?tab=cash" onClick={e=>{e.preventDefault();openAction("expense")}}><Plus/>تسجيل مصروف</a>
+          <a href={previewRoute("#/finance?tab=cash",hashSearch())} onClick={e=>{e.preventDefault();openAction("expense")}}><Plus/>تسجيل مصروف</a>
           <button onClick={()=>changeTab("timeline")}><List/>عرض السجل</button>
         </div>
       </section>

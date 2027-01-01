@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { previewRoute } from "../lib/previewRoute";
+import { previewEnabled, previewRoute } from "../lib/previewRoute";
 import { useLocation, useNavigate } from "react-router-dom";
 import { PickupFrame } from "../components/redesign/PickupWorkspace";
 import { Truck } from "lucide-react";
@@ -31,7 +31,7 @@ export default function PickupDashboardPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const params = new URLSearchParams(location.search);
-  const requestedTab = params.get("redesign") === "1" ? params.get("tab") : null;
+  const requestedTab = previewEnabled(location.search) ? params.get("tab") : null;
 
   const roleTabs = useMemo(() => getPickupDashboardTabs(profile.role), [profile.role]);
   const sidebarLinks = useMemo(() => getOrdersNavItems(profile.role), [profile.role]);
@@ -76,7 +76,7 @@ export default function PickupDashboardPage() {
 
   if (profile.loading) {
     return (
-      <div className="pickup-page pickup-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined}>
+      <div className="pickup-page pickup-state" data-gate={previewEnabled(location.search) || undefined}>
         <SessionLoader label="جاري التحميل..." />
       </div>
     );
@@ -84,7 +84,7 @@ export default function PickupDashboardPage() {
 
   if (!profile.authenticated) {
     return (
-      <div className="pickup-page pickup-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined}>
+      <div className="pickup-page pickup-state" data-gate={previewEnabled(location.search) || undefined}>
         <div className="pickup-note pickup-note-danger">
           <h2>لا توجد جلسة نشطة</h2>
           <p>يلزم تسجيل الدخول أولًا للوصول إلى لوحة الاستلام.</p>
@@ -98,7 +98,7 @@ export default function PickupDashboardPage() {
 
   if (!roleTabs.length) {
     return (
-      <div className="pickup-page pickup-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined}>
+      <div className="pickup-page pickup-state" data-gate={previewEnabled(location.search) || undefined}>
         <div className="pickup-note pickup-note-danger">
           <h2>لا توجد صلاحية</h2>
           <p>هذا الحساب لا يملك صلاحية الوصول إلى لوحة الاستلام والتحصيل.</p>
@@ -110,7 +110,7 @@ export default function PickupDashboardPage() {
     );
   }
 
-  if (new URLSearchParams(location.search).get("redesign") === "1") {
+  if (previewEnabled(location.search)) {
     const safeTab = roleTabs.includes(requestedTab) ? requestedTab : roleTabs[0];
     return <PickupFrame role={profile.role} title="الاستلام والتحصيل" tabs={roleTabs}
       current={safeTab} change={id=>{

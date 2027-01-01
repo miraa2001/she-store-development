@@ -1,3 +1,4 @@
+import { previewEnabled, previewRoute } from "../lib/previewRoute";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuthProfile } from "../hooks/useAuthProfile";
@@ -86,8 +87,8 @@ function formatOptionalMoney(value) {
 export default function FinancePage(props) {
   const location = useLocation();
   const params = new URLSearchParams(location.search);
-  if (params.get("redesign") === "1") return <FinanceWorkspace {...props} redesign />;
-  if (params.get("workspace") === "1") return <FinanceWorkspace {...props} />;
+  if (previewEnabled(location.search)) return <FinanceWorkspace {...props} redesign />;
+  if (params.get("legacy") !== "1" && params.get("workspace") === "1") return <FinanceWorkspace {...props} />;
   const initialTab = ["cash", "profits", "ledger"].includes(params.get("tab")) ? params.get("tab") : "ledger";
   return <LegacyFinancePage key={initialTab} {...props} initialTab={initialTab} />;
 }
@@ -412,7 +413,7 @@ function LegacyFinancePage({ embedded = false, initialTab = "ledger" }) {
         <div className="finance-note finance-note-danger">
           <h2>لا توجد جلسة نشطة</h2>
           <p>يلزم تسجيل الدخول أولًا.</p>
-          <a href="#/login" className="finance-link">فتح تسجيل الدخول</a>
+          <a href={previewRoute("#/login",location.search)} className="finance-link">فتح تسجيل الدخول</a>
         </div>
       </div>
     );
@@ -424,7 +425,7 @@ function LegacyFinancePage({ embedded = false, initialTab = "ledger" }) {
         <div className="finance-note finance-note-danger">
           <h2>لا توجد صلاحية</h2>
           <p>هذه الصفحة متاحة لحساب رهف فقط.</p>
-          <a href="#/orders" className="finance-link">العودة للطلبيات</a>
+          <a href={previewRoute("#/orders",location.search)} className="finance-link">العودة للطلبيات</a>
         </div>
       </div>
     );
@@ -458,7 +459,7 @@ function LegacyFinancePage({ embedded = false, initialTab = "ledger" }) {
               {sidebarLinks.map((item) => (
                 <a
                   key={item.href}
-                  href={item.href}
+                  href={previewRoute(item.href, location.search)}
                   className={`app-sidebar-link ${isNavHrefActive(item.href, location) ? "active" : ""}`}
                   onClick={() => setSidebarOpen(false)}
                 >

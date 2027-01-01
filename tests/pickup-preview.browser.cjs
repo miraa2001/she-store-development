@@ -40,7 +40,7 @@ const json=path.endsWith('/user')?{id:'user',email}:path.endsWith('/user_roles')
 return route.fulfill({json});
 });
 try{
-await p.goto('http://127.0.0.1:5197/#/pickup-dashboard'+(role==='off'?'':'?redesign=1'),{waitUntil:'domcontentloaded',timeout:30000});
+await p.goto('http://127.0.0.1:5197/#/pickup-dashboard'+(role==='off'?'?legacy=1':width===1366?'':'?redesign=1'),{waitUntil:'domcontentloaded',timeout:30000});
 
 console.log(width,role);
 if(role==='off'){await p.locator('.pickup-page').first().waitFor();assert.equal(await p.locator('.ss-ops').count(),0);continue}
@@ -50,9 +50,9 @@ await p.evaluate(()=>document.fonts.ready);
 assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
 assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.ops-scroll')].some(el=>el.scrollWidth>el.clientWidth+2)),false);
 if(role!=='rahaf')assert.equal(await p.locator('td>input[type=checkbox]').count(),0);
-const badge=p.locator('nav[aria-label] button[aria-pressed=true] b');
+const badge=p.locator('nav.ops-locations button[aria-pressed=true] b');
 const initialWaiting=await p.locator('tr[data-done=false]').count();
-await p.waitForFunction(()=>document.querySelector('nav[aria-label] button[aria-pressed=true] b')?.textContent === String(document.querySelectorAll('tr[data-done=false]').length));
+await p.waitForFunction(()=>document.querySelector('nav.ops-locations button[aria-pressed=true] b')?.textContent === String(document.querySelectorAll('tr[data-done=false]').length));
 assert.equal(await badge.innerText(),String(await p.locator('tr[data-done=false]').count()));
 const check=p.locator('tr[data-done=false] .pickup-cbx input').first();
 const tick=()=>check.evaluate(el=>{el.click();el.click()});
@@ -62,8 +62,8 @@ if(['maryamti','nablus'].includes(role)){
 assert.equal(await p.locator('.purchase-partial-toggle').count(),0);await tick();await p.waitForTimeout(1050);assert.deepEqual(calls,['confirm_full_purchase_receipt']);continue}
 await tick();await p.waitForTimeout(1200);assert.equal(calls.filter(x=>x==='confirm_full_purchase_receipt').length,1);
 assert.ok(!calls.includes('collect_purchase_payments'));
-await p.waitForFunction(n=>document.querySelector('nav[aria-label] button[aria-pressed=true] b')?.textContent===String(n),initialWaiting-1);
-if(role==='reem'){assert.equal(await p.locator('nav[aria-label] button').count(),3);continue;}
+await p.waitForFunction(n=>document.querySelector('nav.ops-locations button[aria-pressed=true] b')?.textContent===String(n),initialWaiting-1);
+if(role==='reem'){assert.equal(await p.locator('nav.ops-locations button').count(),3);continue;}
 if(role==='rahaf'){
 assert.equal(await p.locator('tr[data-done=false] td>input[type=checkbox]:enabled').count(),0);
 await p.locator('td>input[type=checkbox]:enabled').first().click();
@@ -86,7 +86,7 @@ for(const [i,tab] of ['pickup','nablus','delivery','home'].entries()){
   await p.waitForURL('**/*tab='+tab);
   await rows.first().waitFor();
   const expected=await p.locator('tr[data-done=false]').count();
-  await p.waitForFunction(n=>document.querySelector('nav[aria-label] button[aria-pressed=true] b')?.textContent===String(n),expected);
+  await p.waitForFunction(n=>document.querySelector('nav.ops-locations button[aria-pressed=true] b')?.textContent===String(n),expected);
 }
 await p.goto('http://127.0.0.1:5197/#/collections?redesign=1');await p.locator(".ops-group").first().waitFor();assert.equal(errors.length,0);await p.locator('.ops-group').nth(2).waitFor();console.log('passed',calls)
 }

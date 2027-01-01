@@ -61,6 +61,9 @@ try {
   const { page, context } = await createPage();
   if(mode==="redesign"){
     await page.goto(base+"/#/finance");
+    await page.locator(".fw-preview .fw-cash-module").waitFor();
+    await page.goto(base+"/#/finance?legacy=1");
+    assert.match(page.url(), /legacy=1/);
     await page.locator(".finance-page").first().waitFor();
     assert.equal(await page.locator(".fw-workspace").count(),0);
     await page.goto(base+"/#/finance?workspace=1");

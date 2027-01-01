@@ -1,6 +1,6 @@
 import { useFeedback } from "../components/redesign/feedback";
 import { PickupFrame, PickupWorkspace, CollectionsWorkspace } from "../components/redesign/PickupWorkspace";
-import { previewRoute } from "../lib/previewRoute";
+import { previewEnabled, previewRoute } from "../lib/previewRoute";
 import { useCollectionReview } from "../components/redesign/PickupTable";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -65,7 +65,7 @@ export default function CollectionsPage({ embedded = false }) {
   const [transferDialog, setTransferDialog] = useState(null);
   const [transferBusy, setTransferBusy] = useState(false);
   const location = useLocation();
-  const preview = new URLSearchParams(location.search).get("redesign") === "1";
+  const preview = previewEnabled(location.search);
   const { notify } = useFeedback(preview);
   const sidebarLinks = useMemo(() => getOrdersNavItems(profile.role), [profile.role]);
   const ordersMenuPortalTarget = typeof document !== "undefined" ? document.body : null;
@@ -286,7 +286,7 @@ export default function CollectionsPage({ embedded = false }) {
 
   if (profile.loading) {
     return (
-      <div className="collections-page collections-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined} dir="rtl">
+      <div className="collections-page collections-state" data-gate={previewEnabled(location.search) || undefined} dir="rtl">
         <SessionLoader />
       </div>
     );
@@ -294,7 +294,7 @@ export default function CollectionsPage({ embedded = false }) {
 
   if (!profile.authenticated) {
     return (
-      <div className="collections-page collections-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined} dir="rtl">
+      <div className="collections-page collections-state" data-gate={previewEnabled(location.search) || undefined} dir="rtl">
         <div className="collections-note collections-note-danger">
           <h2>لا توجد جلسة نشطة</h2>
           <p>يلزم تسجيل الدخول أولًا.</p>
@@ -308,7 +308,7 @@ export default function CollectionsPage({ embedded = false }) {
 
   if (profile.role !== "rahaf") {
     return (
-      <div className="collections-page collections-state" data-gate={new URLSearchParams(location.search).get("redesign")==="1" || undefined} dir="rtl">
+      <div className="collections-page collections-state" data-gate={previewEnabled(location.search) || undefined} dir="rtl">
         <div className="collections-note collections-note-danger">
           <h2>لا توجد صلاحية</h2>
           <p>هذه الصفحة متاحة لحساب رهف فقط.</p>

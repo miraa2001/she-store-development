@@ -1,3 +1,4 @@
+import { previewRoute, hashSearch } from "../../lib/previewRoute";
 import { useEffect, useRef, useState } from "react";
 import { Archive, Layers, Users, Bolt, Truck, Wallet, Package, House, Menu, Search, ChevronLeft, List, LogOut, X, Plus, Pencil, Trash2, Images } from "lucide-react";
 import { getRoleLabel } from "../../lib/navigation";
@@ -57,7 +58,7 @@ export function WorkspaceShell({ role, tabs, activeTab, navigateTab, links, sign
     <hr/><label>الاستلام والمالية</label>
     {links.filter(item => item.id !== "orders").map(item => {
       const Icon = item.id === "finance" ? Wallet : item.id === "homepickup" ? House : Truck;
-      return <a key={item.id} href={item.href + (item.href.includes("?") ? "&" : "?") + "redesign=1"}><Icon/>{item.label}</a>;
+      return <a key={item.id} href={previewRoute(item.href, hashSearch())}><Icon/>{item.label}</a>;
     })}
     <div className="profile flex"><span className="avatar">{name[0]}</span><div>{name}
       {role === "rahaf" && <button className="mode-toggle" onClick={() => setEditMode(!editMode)}>{editMode ? "وضع المعاينة" : "وضع التعديل"}</button>}
