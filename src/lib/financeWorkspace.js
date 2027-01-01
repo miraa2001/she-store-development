@@ -40,7 +40,11 @@ export async function fetchFinanceWorkspace(client = sb) {
   }
   const positions = buildPaymentPositions(purchases, instant, orders);
   return { orders: buildOrderProfitability(orders, purchases, accruals), positions,
-    timeline: buildCashTimeline(cash), payments, payouts, accruals,
+    timeline: buildCashTimeline(cash).map(row => {
+      if (row.kind !== "profit_payout") return row;
+      const payout = payouts.find(item => item.cash_transaction_id === row.id);
+      return payout?.note ? {...row,note:[row.note,payout.note].filter(Boolean).join(" · ")} : row;
+    }), payments, payouts, accruals,
     balances: balanceResult.data, snapshotAt: new Date().toISOString(),
     cash: recordedCash, debt: moneySum(positions, "debt"),
     awaiting: moneySum(positions, "awaiting"), entitlement: moneySum(balanceResult.data, "balance") };

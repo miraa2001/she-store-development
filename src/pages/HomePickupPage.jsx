@@ -782,7 +782,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
     >
       {preview ? <PickupFrame embedded={embedded} role={profile.role} title={isDelivery ? "توصيل" : "استلام المنزل"}>
         <PickupWorkspace rows={visiblePurchases} sections={homeOrderSections}
-          all={shouldShowAllOrders} toggle={canToggleAllOrders ? setShowAllOrdersMode : null} selected={selectedOrder}
+          all={shouldShowAllOrders} toggle={!isRahaf && canToggleAllOrders ? setShowAllOrdersMode : null} selected={selectedOrder}
           picker={()=>setOrdersMenuOpen(true)} search={search} setSearch={setSearch} results={searchResults}
           searching={searchLoading} openResult={openSearchResult} error={error} loading={loadingOrders || loadingPurchases}
           refresh={refreshPaymentRows} point={pickupPoint} review={reviewDialog}

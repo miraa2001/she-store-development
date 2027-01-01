@@ -18,7 +18,8 @@ test("finance reads new misc deduction and falls back safely before migrations",
     selectOrdersWithOptionalProfitFields: async (columns) => {
       requests.push(columns);
       if (columns.includes("misc_deduction")) return { error: { code: "42703", message: "misc_deduction does not exist" } };
-      if (columns.includes("postal_fee")) return { error: { code: "42703", message: "postal_fee does not exist" } };
+      if (columns.split(",").some((column) => column.trim() === "postal_fee")) return { error: { code: "42703", message: "postal_fee does not exist" } };
+      if (columns.includes("purchase_stage")) return { error: { code: "42703", message: "purchase_stage does not exist" } };
       return { data: [{ id: "order", spent_amount: 20 }] };
     }
   });
@@ -26,11 +27,13 @@ test("finance reads new misc deduction and falls back safely before migrations",
   assert.equal(result.miscDeductionAvailable, false);
   assert.equal(result.postalFeeAvailable, false);
   assert.equal(result.data.length, 1);
-  assert.equal(requests.length, 3);
+  assert.equal(result.lifecycleAvailable, false);
+  assert.equal(requests.length, 4);
   const migrated = await financeWith({ FINANCE_START_AT: "2026-10-01", isFinanceOrderInPeriod: () => true,
     selectOrdersWithOptionalProfitFields: async () => ({ data: [{ id: "order", misc_deduction: 50 }] }) });
   const available = await migrated.fetchFinanceOrders();
   assert.equal(available.miscDeductionAvailable, true);
+  assert.equal(available.lifecycleAvailable, true);
   assert.equal(available.data[0].misc_deduction, 50);
 });
 

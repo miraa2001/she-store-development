@@ -75,6 +75,7 @@ import { WorkspaceShell, OrderPicker } from "../components/redesign/WorkspaceShe
 import { ActionDialog, DistributionFields } from "../components/finance/workspace/FinanceActions";
 import OrdersWorkspace from "../components/redesign/OrdersWorkspace";
 import OrderPurchaseTransferDialog from "../components/orders/OrderPurchaseTransferDialog";
+import OrderLifecycleDialog from "../components/orders/OrderLifecycleDialog";
 import PurchaseFormModal from "../components/orders/PurchaseFormModal";
 import CustomerQuickAddModal from "../components/orders/CustomerQuickAddModal";
 import LightboxModal from "../components/orders/LightboxModal";
@@ -334,6 +335,7 @@ export default function OrdersPage() {
   const [cleaningImages, setCleaningImages] = useState(false);
   const imageCleanupRunning = useRef(false);
   const [orderStatusSaving, setOrderStatusSaving] = useState(false);
+  const [orderStageDialog, setOrderStageDialog] = useState(null);
   const [newFilePreviews, setNewFilePreviews] = useState([]);
 
   const [toast, setToast] = useState(null);
@@ -462,6 +464,7 @@ export default function OrdersPage() {
     return deriveOrderStatus({
       arrived: selectedOrder.arrived,
       placedAtPickup: selectedOrder.placedAtPickup,
+      purchaseStage: selectedOrder.purchaseStage,
       purchaseCount: purchases.length,
       allCollected: selectedOrderIsFullyCollected
     });
@@ -1468,6 +1471,23 @@ export default function OrdersPage() {
       setToast({ type: "danger", text: "لا يمكن اختيار تم التحصيل قبل اكتمال التحصيل لكل المشتريات." });
       return;
     }
+    if (normalizedNext === ORDER_STATUS.ARRIVED && selectedOrderStatus === ORDER_STATUS.PREPARING) {
+      setToast({ type: "warn", text: "سجّلي الشراء من SHEIN في مرحلة يتم الانتظار أولًا." });
+      return;
+    }
+    if (normalizedNext === ORDER_STATUS.AT_PICKUP && ![ORDER_STATUS.ARRIVED, ORDER_STATUS.AT_PICKUP].includes(selectedOrderStatus)) {
+      setToast({ type: "warn", text: "يجب تسجيل وصول الطلب قبل وضعه في نقطة الاستلام." });
+      return;
+    }
+
+    if ([ORDER_STATUS.PREPARING, ORDER_STATUS.WAITING, ORDER_STATUS.ARRIVED].includes(normalizedNext)) {
+      setOrderStageDialog({
+        order: selectedOrder,
+        currentStage: selectedOrderStatus,
+        nextStage: normalizedNext
+      });
+      return;
+    }
 
     setOrderStatusSaving(true);
     try {
@@ -1493,6 +1513,29 @@ export default function OrdersPage() {
       setToast({ type: "danger", text: "فشل تحديث حالة الطلب." });
     } finally {
       setOrderStatusSaving(false);
+    }
+  };
+
+  const completeOrderStageChange = async (savedOrder) => {
+    setOrderStageDialog(null);
+    if (savedOrder?.id) {
+      setOrders((prev) => prev.map((order) => String(order.id) === String(savedOrder.id)
+        ? { ...order,
+            arrived: !!savedOrder.arrived,
+            placedAtPickup: !!savedOrder.placed_at_pickup,
+            placedAtPickupAt: savedOrder.placed_at_pickup_at || null,
+            purchaseStage: savedOrder.purchase_stage,
+            giftCardAmount: savedOrder.gift_card_amount,
+            additionalSpendingAmount: savedOrder.additional_spending_amount,
+            postalFee: savedOrder.postal_fee,
+            postalFeeSource: savedOrder.postal_fee_source,
+            spending: savedOrder.spent_amount }
+        : order));
+    }
+    setToast({ type: "success", text: "تم حفظ مرحلة الطلب وتكاليفها." });
+    if (selectedOrder?.id) {
+      await refreshPurchases(selectedOrder.id);
+      await refreshOrders(selectedOrder.id);
     }
   };
 
@@ -1939,6 +1982,12 @@ export default function OrdersPage() {
                 isReem={isReem}
                 editMode={editMode}
                 onUpdateOrderStatus={handleUpdateOrderStatus}
+                onEditOrderCosts={() => selectedOrder && setOrderStageDialog({
+                  order: selectedOrder,
+                  currentStage: selectedOrderStatus,
+                  nextStage: selectedOrderStatus === ORDER_STATUS.PREPARING ? ORDER_STATUS.WAITING : selectedOrderStatus,
+                  editCosts: selectedOrderStatus === ORDER_STATUS.ARRIVED || selectedOrderStatus === ORDER_STATUS.AT_PICKUP
+                })}
                 onOpenAddModal={openAddModal}
                 onOpenOrderSettings={openOrderSettingsDialog}
                 onOpenOrderTransfer={(scope) => setOrderTransferDialog({
@@ -2000,6 +2049,15 @@ export default function OrdersPage() {
           ) : null}
         </section>
       </div>
+
+      {orderStageDialog && <OrderLifecycleDialog
+        order={orderStageDialog.order}
+        currentStage={orderStageDialog.currentStage}
+        nextStage={orderStageDialog.nextStage}
+        editCosts={orderStageDialog.editCosts}
+        close={() => setOrderStageDialog(null)}
+        onDone={completeOrderStageChange}
+      />}
 
       {showMobileSpeedDial && !redesign ? (
         <SpeedDial actions={speedDialActions} position="bottom-right" size="large" />

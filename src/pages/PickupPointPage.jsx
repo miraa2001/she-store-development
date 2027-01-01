@@ -560,7 +560,7 @@ export default function PickupPointPage({ embedded = false, locationId = "tulkar
     >
       {preview ? <PickupFrame embedded={embedded} role={profile.role} title={pickupLocation.pageTitle}>
         <PickupWorkspace rows={visiblePurchases} sections={pickupOrderSections} orders={orders}
-          all={shouldShowAllOrders} toggle={canToggleAllOrders ? setShowAllOrdersMode : null} selected={selectedOrder}
+          all={shouldShowAllOrders} toggle={!isRahaf && canToggleAllOrders ? setShowAllOrdersMode : null} selected={selectedOrder}
           picker={()=>setOrdersMenuOpen(true)} search={search} setSearch={setSearch} results={searchResults}
           searching={searchLoading} openResult={openSearchResult} error={error} loading={loadingOrders || loadingPurchases}
           refresh={refreshPaymentRows} point={pickupLocation.pickupValue} review={reviewDialog}

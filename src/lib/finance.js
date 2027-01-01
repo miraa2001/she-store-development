@@ -4,6 +4,7 @@ import { FINANCE_START_AT, isFinanceOrderInPeriod } from "./financePeriod";
 
 const PAGE_SIZE = 1000;
 const ORDER_COLUMNS = "id, order_name, order_date, created_at, spent_amount";
+const LIFECYCLE_COLUMNS = ", arrived, placed_at_pickup, purchase_stage, gift_card_amount, additional_spending_amount, legacy_spent_amount, legacy_postal_fee, postal_fee_source";
 
 function isMissingPostalFee(error) {
   return ["42703", "PGRST204"].includes(error?.code) &&
@@ -12,6 +13,11 @@ function isMissingPostalFee(error) {
 
 function isMissingMiscDeduction(error) {
   return ["42703", "PGRST204"].includes(error?.code) && String(error?.message || "").includes("misc_deduction");
+}
+
+function isMissingLifecycleColumns(error) {
+  return ["purchase_stage", "gift_card_amount", "additional_spending_amount", "legacy_spent_amount", "legacy_postal_fee", "postal_fee_source"]
+    .some((column) => ["42703", "PGRST204"].includes(error?.code) && String(error?.message || "").includes(column));
 }
 
 export function parseFinanceAmount(value) {
@@ -35,16 +41,18 @@ export async function fetchFinanceOrders() {
   const orders = [];
   let postalFeeAvailable = true;
   let miscDeductionAvailable = true;
+  let lifecycleAvailable = true;
 
   for (let offset = 0; ; offset += PAGE_SIZE) {
     const range = { from: offset, to: offset + PAGE_SIZE - 1, createdFrom: FINANCE_START_AT };
     let result;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 6; attempt++) {
       result = await selectOrdersWithOptionalProfitFields(
-        `${ORDER_COLUMNS}${postalFeeAvailable ? ", postal_fee" : ""}${miscDeductionAvailable ? ", misc_deduction" : ""}`, range
+        `${ORDER_COLUMNS}${lifecycleAvailable ? LIFECYCLE_COLUMNS : ""}${postalFeeAvailable ? ", postal_fee" : ""}${miscDeductionAvailable ? ", misc_deduction" : ""}`, range
       );
       if (isMissingPostalFee(result.error)) { postalFeeAvailable = false; continue; }
       if (isMissingMiscDeduction(result.error)) { miscDeductionAvailable = false; continue; }
+      if (isMissingLifecycleColumns(result.error)) { lifecycleAvailable = false; continue; }
       break;
     }
     if (result.error) throw result.error;
@@ -52,7 +60,7 @@ export async function fetchFinanceOrders() {
     if ((result.data || []).length < PAGE_SIZE) break;
   }
 
-  return { data: orders.filter(isFinanceOrderInPeriod), postalFeeAvailable, miscDeductionAvailable };
+  return { data: orders.filter(isFinanceOrderInPeriod), postalFeeAvailable, miscDeductionAvailable, lifecycleAvailable };
 }
 
 export async function fetchFinancePurchases() {

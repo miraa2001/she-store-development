@@ -5,6 +5,7 @@ import { X, Wallet, Check } from "lucide-react";
 import HomeCashPanel from "../HomeCashPanel";
 import ProfitDistributionPanel from "../ProfitDistributionPanel";
 import { OrderFinanceRow } from "../OrderFinanceTable";
+import OrderLifecycleDialog from "../../orders/OrderLifecycleDialog";
 import { formatILS, getOrderProfitFields, updateOrderProfitSettings } from "../../../lib/orders";
 import { calculateOrderFinanceProfit, parseFinanceAmount } from "../../../lib/finance";
 import { calculateProfitShares } from "../../../lib/profits";
@@ -100,9 +101,16 @@ function Settings({ order, done, lock }) {
 export default function FinanceActions({ action, close, done }) {
   const { type, order } = action;
   const [busy,lock]=useState(false);
-  return <ActionDialog title={titles[type]} close={()=>{if(!busy)close();}}>
+  const lifecycleStage = order?.placed_at_pickup ? "at_pickup" : order?.arrived ? "arrived" : order?.purchase_stage || "preparing";
+  return <ActionDialog title={titles[type] || titles.costs} close={()=>{if(!busy)close();}}>
     {order && <strong><bdi>{order.order_name}</bdi></strong>}
-    {type==="payout" ? <ProfitDistributionPanel action={action} onDone={done} lock={lock}/> :
+    {type==="stageCosts" ? <OrderLifecycleDialog embedded editCosts includeMisc order={{...order,name:order.order_name,
+       giftCardAmount:order.gift_card_amount,additionalSpendingAmount:order.additional_spending_amount,
+       postalFee:order.postal,legacyPostalFee:order.legacy_postal_fee,postalFeeSource:order.postal_fee_source,
+       legacySpending:order.legacy_spent_amount,miscDeduction:order.misc}}
+       currentStage={lifecycleStage} nextStage={lifecycleStage} close={close}
+       onDone={()=>done("تم حفظ تكاليف الطلب وتسجيل التصحيحات.")} /> :
+    type==="payout" ? <ProfitDistributionPanel action={action} onDone={done} lock={lock}/> :
      type==="settings" ? <Settings order={order} done={done} lock={lock}/> :
      type==="costs" ? <OrderFinanceRow order={{id:order.id,name:order.order_name,spent:order.spending,postalFee:order.postal,miscDeduction:order.misc,marketingFee:order.marketing,purchaseValue:order.sales}}
        postalFeeAvailable={Object.hasOwn(order,"postal_fee")} miscDeductionAvailable={Object.hasOwn(order,"misc_deduction")}

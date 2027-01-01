@@ -9,6 +9,8 @@ import { sb } from "./supabaseClient";
 export const IMAGE_BUCKET = "purchase-images";
 
 export const ORDER_STATUS = {
+  PREPARING: "preparing",
+  WAITING: "waiting",
   PENDING: "pending",
   ARRIVED: "arrived",
   AT_PICKUP: "at_pickup",
@@ -27,10 +29,12 @@ export const SHEIN_ORDER_TYPES = {
 };
 
 export const ORDER_STATUS_LABELS = {
+  [ORDER_STATUS.PREPARING]: "يتم تجهيزه",
+  [ORDER_STATUS.WAITING]: "يتم الانتظار",
   [ORDER_STATUS.PENDING]: "\u0642\u064a\u062f \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631",
   [ORDER_STATUS.ARRIVED]: "\u062a\u0645 \u0648\u0635\u0648\u0644 \u0627\u0644\u0637\u0644\u0628",
   [ORDER_STATUS.AT_PICKUP]: "\u0641\u064a \u0646\u0642\u0637\u0629 \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645",
-  [ORDER_STATUS.COLLECTED]: "\u062a\u0645 \u0627\u0644\u062a\u062d\u0635\u064a\u0644"
+  [ORDER_STATUS.COLLECTED]: "\u0645\u0643\u062a\u0645\u0644"
 };
 
 export function parsePrice(value) {
@@ -115,6 +119,8 @@ function normalizeSheinType(value) {
 
 export function normalizeOrderStatus(rawStatus) {
   const status = String(rawStatus || "").trim().toLowerCase();
+  if (status === ORDER_STATUS.PREPARING) return ORDER_STATUS.PREPARING;
+  if (status === ORDER_STATUS.WAITING) return ORDER_STATUS.WAITING;
   if (status === ORDER_STATUS.ARRIVED) return ORDER_STATUS.ARRIVED;
   if (status === ORDER_STATUS.AT_PICKUP) return ORDER_STATUS.AT_PICKUP;
   if (status === ORDER_STATUS.COLLECTED) return ORDER_STATUS.COLLECTED;
@@ -131,11 +137,12 @@ export function isOrderFullyCollected(purchases = []) {
   return purchases.every((purchase) => isPurchaseFullyCollected(purchase));
 }
 
-export function deriveOrderStatus({ arrived, placedAtPickup, purchaseCount = 0, allCollected = false }) {
+export function deriveOrderStatus({ arrived, placedAtPickup, purchaseStage, purchaseCount = 0, allCollected = false }) {
   if (purchaseCount > 0 && allCollected) return ORDER_STATUS.COLLECTED;
   if (placedAtPickup) return ORDER_STATUS.AT_PICKUP;
   if (arrived) return ORDER_STATUS.ARRIVED;
-  return ORDER_STATUS.PENDING;
+  if (purchaseStage === ORDER_STATUS.PENDING) return ORDER_STATUS.PENDING;
+  return purchaseStage === ORDER_STATUS.WAITING ? ORDER_STATUS.WAITING : ORDER_STATUS.PREPARING;
 }
 
 function monthKey(iso) {
@@ -222,7 +229,7 @@ async function prepareOrderPurchasesForPickup(orderId, readyAt = new Date().toIS
 
 export async function fetchOrdersWithSummary() {
   const { data: orders, error } = await selectOrdersWithOptionalProfitFields(
-    "id, order_name, created_at, arrived, placed_at_pickup"
+    "id, order_name, created_at, arrived, placed_at_pickup, purchase_stage, gift_card_amount, additional_spending_amount, postal_fee_source, postal_fee, spent_amount, legacy_postal_fee, legacy_spent_amount"
   );
 
   if (error) throw error;
@@ -233,6 +240,14 @@ export async function fetchOrdersWithSummary() {
     createdAt: order.created_at,
     arrived: !!order.arrived,
     placedAtPickup: !!order.placed_at_pickup,
+    purchaseStage: order.purchase_stage || "preparing",
+    giftCardAmount: order.gift_card_amount,
+    additionalSpendingAmount: order.additional_spending_amount,
+    postalFee: order.postal_fee,
+    legacyPostalFee: order.legacy_postal_fee,
+    legacySpending: order.legacy_spent_amount,
+    postalFeeSource: order.postal_fee_source,
+    spending: order.spent_amount,
     orderNo: shortOrderNo(order.id),
     ...getOrderProfitFields(order)
   }));
@@ -290,11 +305,30 @@ export async function fetchOrdersWithSummary() {
       status: deriveOrderStatus({
         arrived: order.arrived,
         placedAtPickup: order.placedAtPickup,
+        purchaseStage: order.purchaseStage,
         purchaseCount,
         allCollected
       })
     };
   });
+}
+
+export async function transitionOrderLifecycle({ orderId, nextStage, requestId, giftCard, additionalSpending, postalFee, postalSource, reverseCosts = false, confirmSourceChange = false, editCosts = false, miscDeduction }) {
+  const { data, error } = await sb.rpc("transition_order_lifecycle", {
+    p_order_id: orderId,
+    p_request_id: requestId,
+    p_next_stage: nextStage,
+    p_gift_card: giftCard,
+    p_additional_spending: additionalSpending,
+    p_postal_fee: postalFee,
+    p_postal_source: postalSource,
+    p_reverse_costs: reverseCosts,
+    p_confirm_source_change: confirmSourceChange,
+    p_edit_costs: editCosts,
+    p_misc_deduction: miscDeduction
+  });
+  if (error) throw error;
+  return data;
 }
 
 export function currentMonthStart(now = new Date()) {
@@ -349,7 +383,7 @@ export async function updateOrderWorkflowStatus(orderId, nextStatus) {
   const nowIso = new Date().toISOString();
   let payload;
 
-  if (status === ORDER_STATUS.PENDING) {
+  if (status === ORDER_STATUS.PENDING || status === ORDER_STATUS.PREPARING) {
     payload = { arrived: false, placed_at_pickup: false, placed_at_pickup_at: null };
   } else if (status === ORDER_STATUS.ARRIVED) {
     payload = { arrived: true, placed_at_pickup: false, placed_at_pickup_at: null };

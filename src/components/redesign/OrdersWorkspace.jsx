@@ -115,6 +115,7 @@ export default function OrdersWorkspace(p) {
       {editable && <>
         <div className={"state "+p.selectedOrderStatus}><OrderStatusDropdown value={p.selectedOrderStatus} onChange={p.onUpdateOrderStatus}
           disabled={p.orderStatusSaving || p.orderStatusLocked} lockCollected={p.orderStatusLocked}/></div>
+        <button className="white" type="button" disabled={p.orderStatusLocked} onClick={p.onEditOrderCosts}>تعديل التكاليف</button>
         <button className="push mainbtn" onClick={p.onOpenAddModal}><Plus/>إضافة مشترى</button>
       </>}
     </div>}

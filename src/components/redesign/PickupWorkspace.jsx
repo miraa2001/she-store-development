@@ -1,4 +1,6 @@
 import StaffQueue from "./StaffQueue";
+import { sb } from "../../lib/supabaseClient";
+import { PICKUP_HOME, PICKUP_POINT, PICKUP_DELIVERY } from "../../lib/pickup";
 import { previewRoute, hashSearch } from "../../lib/previewRoute";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Menu, ChevronLeft, LogOut, Package, Wallet, Truck, House, MapPin, Banknote, RefreshCw, Search, List, Columns2, Boxes, CheckCircle, Clock, Receipt } from "lucide-react";
@@ -58,6 +60,46 @@ export function PickupFrame({ activePage, role, title, tabs=[], current, change,
       </div><LocationSummary.Provider value={setCounts}>{children}</LocationSummary.Provider>
     </main></div>
   </div>
+}
+
+const methodsById = {home:PICKUP_HOME,pickup:PICKUP_POINT,delivery:PICKUP_DELIVERY};
+export function PickupEntry({tabs,config,choose}) {
+  const [rows,setRows]=useState(null);
+  const [failed,setFailed]=useState(false);
+  const [retry,setRetry]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    async function load(){
+      const list=[];
+      for(let offset=0;;offset+=500){
+        const {data,error}=await sb.from("purchases")
+          .select("id,order_id,price,paid_price,picked_up,collected,received_amount,remitted_amount,pickup_point")
+          .in("pickup_point",tabs.map(id=>methodsById[id])).eq("ready_for_pickup",true)
+          .eq("collected",false).not("order_id","is",null).order("id").range(offset,offset+499);
+        if(!active)return;
+        if(error)throw error;
+        list.push(...data);
+        if(data.length<500)break;
+      }
+      setRows(list);
+    }
+    setFailed(false);
+    load().catch(()=>{if(active)setFailed(true)});
+    return ()=>{active=false};
+  },[tabs,retry]);
+  const received=rows?.filter(r=>r.picked_up) || [];
+  return <>
+    {failed ? <button className="white" onClick={()=>setRetry(n=>n+1)}>تعذّر تحميل الإحصائيات · إعادة المحاولة</button> :
+      !rows ? <p role="status">جاري التحميل…</p> : <Stats entries={[
+        ["بانتظار الاستلام",rows.length-received.length,Boxes],["تم الاستلام",received.length,CheckCircle],
+        ["متبقي على المستلمين",money(received.reduce((n,r)=>n+remainingAmount(r),0)),Clock],
+        ["بانتظار التحصيل",money(received.reduce((n,r)=>n+collectibleAmount(r),0)),Banknote]
+      ]}/>}
+    <nav className="ops-destinations" aria-label="مواقع الاستلام">{tabs.map(id=>{
+      const Icon=id==="home"?House:id==="delivery"?Truck:MapPin;
+      return <button className="white" key={id} onClick={()=>choose(id)}><Icon/>{config[id].label}<ChevronLeft/></button>
+    })}</nav>
+  </>;
 }
 
 function Stats({ entries }) {
@@ -123,13 +165,13 @@ export function PickupWorkspace({ rows, orders, sections, all, toggle, selected,
   if (table.role === "tulkarmgher") return <StaffQueue {...{rows,orders,table,refresh,loading,error}}/>;
   return <>
     {review}
-    {!instant && <Stats entries={[
+    {!admin && !instant && <Stats entries={[
       ["بانتظار الاستلام",waiting,Boxes],["تم الاستلام",received.length,CheckCircle],
       ["متبقي على المستلمين",money(received.reduce((s,r)=>s+remainingAmount(r),0)),Clock],
       ["بانتظار التحصيل",money(rows.filter(r=>r.picked_up).reduce((s,r)=>s+collectibleAmount(r),0)),Banknote]
     ]}/>}
     <div className="ops-line">
-      {!instant && <p className="ops-guide">علامة الاستلام تسجّل الدفع الكامل. للدفعة الأولى اختاري «دفع جزئي». التحصيل ينقل المبلغ المدفوع إلى مصاري البيت.</p>}
+      {!admin && !instant && <p className="ops-guide">علامة الاستلام تسجّل الدفع الكامل. للدفعة الأولى اختاري «دفع جزئي». التحصيل ينقل المبلغ المدفوع إلى مصاري البيت.</p>}
       <nav aria-label="نوع الاستلام"><button aria-pressed={!instant} disabled={locked} onClick={()=>setInstant(false)}>المشتريات <b>{rows.length}</b></button>
         <button aria-pressed={instant} disabled={locked} onClick={()=>setInstant(true)}>استلام فوري</button></nav>
       {instant?<input type="search" aria-label="بحث باسم الزبون" placeholder="بحث باسم الزبون" value={term} onChange={e=>setTerm(e.target.value)}/>:
@@ -144,7 +186,7 @@ export function PickupWorkspace({ rows, orders, sections, all, toggle, selected,
       <div className="ops-line">
         {toggle && <nav aria-label="عرض الطلبيات"><button disabled={locked} aria-pressed={all} onClick={()=>toggle(true)}>كل الطلبات</button><button disabled={locked} aria-pressed={!all} onClick={()=>{toggle(false);picker()}}>حسب الطلبات</button></nav>}
         {!all && <button className="white" disabled={locked} onClick={picker}><Package/>{selected?.orderName||"الطلبات"}</button>}
-        {all && <button className="white" aria-pressed={grouped} disabled={locked} onClick={()=>setGrouped(!grouped)}><List/>{grouped?"قائمة موحدة":"تجميع حسب الطلب"}</button>}
+        {!admin && all && <button className="white" aria-pressed={grouped} disabled={locked} onClick={()=>setGrouped(!grouped)}><List/>{grouped?"قائمة موحدة":"تجميع حسب الطلب"}</button>}
         {board && <button className="white" disabled={locked} onClick={board.toggle}><Columns2/>{board.active?"جدول":"لوحة"}</button>}
         {(groups.length>1 || !groups.length) && action(displayed,"تحصيل المعروض")}
         {globalCollect && !all && <button disabled={!admin || locked || loading || !globalAmount} onClick={collectLocation}>تحصيل كل الطلبات بالموقع {money(globalAmount)}</button>}

@@ -53,7 +53,7 @@ export function OrderProfitability({ openAction, orders, compact = false, previe
       </dl><div className="fw-order-visual"><div className="fw-value-bar" role="img" aria-label={`التكاليف ${order.costs}، الربح ${order.net}`}><span style={{ flex: Math.max(0, order.costs) }} /><span style={{ flex: Math.max(0, order.net) }} /></div><div className="fw-legend"><span>التكاليف</span><span>صافي الربح</span></div>
         {openAction ? <>
           <Shares order={order} fields={getOrderProfitFields(order)}/>
-          <div className="fa-tools"><button onClick={()=>openAction("costs",{order})}>تعديل التكاليف</button>
+          <div className="fa-tools"><button onClick={()=>openAction("stageCosts",{order})}>تعديل التكاليف</button>
           <button onClick={()=>openAction("settings",{order})}>توزيع الأرباح</button></div>
         </> : <div className="fw-share-list">{PROFIT_PARTIES.map((party) => <div key={party.value}><span>{party.label}</span>{order.accrual ? <Money value={order.accrual[`${party.value}_profit`]} /> : <span>لا يوجد استحقاق مسجّل</span>}</div>)}</div>}
       </div></div>

@@ -55,10 +55,10 @@ export default function ProfitDistributionPanel({ orders = [], lock, action, onD
     try {
       const amount = parseFinanceAmount(form.amount);
       if (amount <= 0) throw new Error("أدخلي مبلغاً أكبر من صفر.");
-      request.current ||= { requestId: crypto.randomUUID(), party: form.party, homeRecipient: form.party === "home" ? form.homeRecipient : null, amount, deductHomeCash: form.deductHomeCash === "yes" };
+      request.current ||= { note: form.note || "", requestId: crypto.randomUUID(), party: form.party, homeRecipient: form.party === "home" ? form.homeRecipient : null, amount, deductHomeCash: form.deductHomeCash === "yes" };
       await recordProfitPayout(request.current);
       request.current = null;
-      setForm((previous) => ({ ...previous, homeRecipient: "", amount: "", deductHomeCash: "" }));
+      setForm((previous) => ({ ...previous, note: "", homeRecipient: "", amount: "", deductHomeCash: "" }));
       if (action) return onDone("تم تسجيل تسليم الأرباح");
       setMessage("تم تسجيل تسليم الأرباح");
       reload();
@@ -90,6 +90,7 @@ export default function ProfitDistributionPanel({ orders = [], lock, action, onD
           {form.party === "home" ? <label>مستلم أرباح البيت<select required value={form.homeRecipient} onChange={(event) => change("homeRecipient", event.target.value)}><option value="" disabled>اختاري</option>{HOME_PROFIT_RECIPIENTS.map((recipient) => <option key={recipient.value} value={recipient.value}>{recipient.label}</option>)}</select></label> : null}
           <label>المبلغ المسلّم (₪)<input type="number" min="0.01" step="0.01" required value={form.amount} onChange={(event) => change("amount", event.target.value)} /></label>
           <label>خصم من مصاري البيت<select required value={form.deductHomeCash} onChange={(event) => change("deductHomeCash", event.target.value)}><option value="" disabled>اختاري</option><option value="yes">نعم</option><option value="no">لا</option></select></label>
+          <label style={{gridColumn:"1 / -1"}}>ملاحظات<input value={form.note || ""} onChange={e=>change("note",e.target.value)} placeholder="اختياري" /></label>
         </fieldset>
         {action && <>
           <button type="button" className="fa-all" disabled={saving || loading || !!request.current || !(selectedBalance?.balance > 0)} onClick={()=>change("amount",String(selectedBalance.balance))}>تسليم كامل الرصيد</button>
@@ -137,8 +138,8 @@ export default function ProfitDistributionPanel({ orders = [], lock, action, onD
         <button className="finance-ledger-icon-btn" title="الأقدم" aria-label="التسليمات الأقدم" disabled={!data.hasMore || loading || saving} onClick={() => setOffset((value) => value + PROFIT_PAGE_SIZE)}><ArrowLeft size={18} /></button>
       </div></div>
       <div className="finance-ledger-scroll" tabIndex={0} role="region" aria-label="سجل تسليم الأرباح">
-        <table className="profit-table"><thead><tr><th>التاريخ</th><th>الطرف</th><th>المستلم</th><th>المبلغ (₪)</th><th>خُصم من مصاري البيت</th><th>بواسطة</th></tr></thead><tbody>
-          {data.payouts.map((payout) => <tr key={payout.id}><td>{formatDateTime(payout.created_at)}</td><td>{partyLabel(payout.party)}</td><td>{payout.party === "home" ? HOME_PROFIT_RECIPIENTS.find((item) => item.value === payout.home_recipient)?.label || "البيت (سابق)" : partyLabel(payout.party)}</td><td>{formatILS(payout.amount)}</td><td>{payout.deduct_home_cash ? "نعم" : "لا"}</td><td>{payout.actor_email || "النظام"}</td></tr>)}
+        <table className="profit-table"><thead><tr><th>التاريخ</th><th>الطرف</th><th>المستلم</th><th>المبلغ (₪)</th><th>خُصم من مصاري البيت</th><th>ملاحظات</th><th>بواسطة</th></tr></thead><tbody>
+          {data.payouts.map((payout) => <tr key={payout.id}><td>{formatDateTime(payout.created_at)}</td><td>{partyLabel(payout.party)}</td><td>{payout.party === "home" ? HOME_PROFIT_RECIPIENTS.find((item) => item.value === payout.home_recipient)?.label || "البيت (سابق)" : partyLabel(payout.party)}</td><td>{formatILS(payout.amount)}</td><td>{payout.deduct_home_cash ? "نعم" : "لا"}</td><td>{payout.note || "غير مسجّلة"}</td><td>{payout.actor_email || "النظام"}</td></tr>)}
           {!data.payouts.length ? <tr><td colSpan={6} className="finance-muted">لا توجد تسليمات</td></tr> : null}
         </tbody></table>
       </div>

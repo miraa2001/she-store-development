@@ -19,9 +19,7 @@ const TABS = [
   { id: "profits", label: "الأرباح", icon: Coins },
   { id: "orders", label: "الطلبات", icon: ReceiptText },
   { id: "collections", label: "التحصيل", icon: HandCoins },
-  { id: "debt", label: "الديون", icon: BookOpen },
   { id: "timeline", label: "السجل المالي", icon: ArrowLeftRight },
-  { id: "reports", label: "التقارير", icon: ChartNoAxesCombined }
 ];
 const ACTIONS = [
   { label: "تحصيل", href: "#/pickup-dashboard", icon: HandCoins },
@@ -88,7 +86,7 @@ export default function FinanceWorkspace({ redesign = false, embedded = false })
             <div className="fw-bento">
               <section className="fw-cash-module"><div className="fw-section-heading"><span><Wallet size={20} />مصاري البيت</span><span className="fw-status-dot">الرصيد الحالي</span></div><Money value={data.cash} /><div className="fw-cash-footer"><span>نقد متاح في البيت</span><a href="#/finance?workspace=1&view=timeline">سجل الحركات<ChevronLink /></a></div></section>
               <button className="fw-metric fw-metric-collection" onClick={() => changeTab("collections")}><HandCoins size={22} /><span>بانتظار التحصيل</span><Money value={data.awaiting} /><small>دفعات مسجّلة لدى نقاط الاستلام<ChevronLink /></small></button>
-              <button className="fw-metric fw-metric-debt" onClick={() => changeTab("debt")}><BookOpen size={22} /><span>ديون الزبائن</span><Money value={data.debt} /><small>المتبقي من الأسعار المتفق عليها<ChevronLink /></small></button>
+              <div className="fw-metric"><BookOpen size={22} /><span>ديون الزبائن</span><Money value={data.debt} /><small>المتبقي من الأسعار المتفق عليها</small></div>
               <section className="fw-entitlements"><div><h2>استحقاقات الأرباح</h2><Money value={data.entitlement} /></div><div className="fw-entitlement-people">{data.balances.map((balance) => <button key={balance.party} onClick={() => openParty(balance.party)}><span className={`fw-avatar fw-avatar-${balance.party}`}>{({ home: "ب", rahaf: "ر", mira: "م" })[balance.party]}</span><span>{({home:"البيت",rahaf:"رهف",mira:"ميرا"})[balance.party]}</span><Money value={balance.balance} /><ChevronLink /></button>)}</div></section>
             </div>
             {!redesign && <div className="fw-quick-actions" aria-label="عمليات مالية">{actions.map(({ label, href, icon: Icon }) => <a className="fw-command" key={label} href={href}><Icon size={18} />{label}</a>)}</div>}
@@ -96,9 +94,8 @@ export default function FinanceWorkspace({ redesign = false, embedded = false })
           </> : null}
           {activeTab === "profits" ? <ProfitProfiles openAction={openAction} preview={redesign} data={data} selected={selectedParty} onSelect={setSelectedParty} /> : null}
           {activeTab === "orders" ? <OrderProfitability openAction={redesign ? openAction : null} orders={data.orders} /> : null}
-          {activeTab === "collections" || activeTab === "debt" ? <PaymentWorkspace key={activeTab} data={data} mode={activeTab} /> : null}
+          {activeTab === "collections" ? <PaymentWorkspace key={activeTab} data={data} mode={activeTab} /> : null}
           {activeTab === "timeline" ? <FinancialTimeline openAction={redesign ? openAction : null} preview={redesign} data={data} /> : null}
-          {activeTab === "reports" ? <FinanceReports data={data} /> : null}
         </div>
       </> : null}
     </Content>

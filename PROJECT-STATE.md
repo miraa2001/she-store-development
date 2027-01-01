@@ -1,6 +1,7 @@
 # She Store Project State
 
 8B: redesign by default for all roles. Rollback: set REDESIGN_DEFAULT=false in src/lib/previewRoute.js and redeploy.
+2027-01-02 release: lifecycle guards, Rahaf pickup entry/grouped locations, five Finance tabs and optional payout notes. Owner confirmed both 20270101 migrations already applied in production; do not reapply. All 47 orders, six financial fingerprints and trigger states preserved. 200 regression tests and build passed; final zero-postage case passed separately.
 Use ?legacy=1 for original UI, ?redesign=1 for explicit redesign, ?workspace=1 for standalone Finance. Pages links normalize before HashRouter.
 Isolated navigation checks: tests/auth-preview.browser.mjs, tests/pickup-preview.browser.cjs and tests/finance-workspace.browser.mjs.
 7B: preview-scoped redesign/polish.css, accessible names and loading announcements.

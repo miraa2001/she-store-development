@@ -51,10 +51,10 @@ export default function FinanceOverview({ openAction, data, changeTab, openParty
           <HandCoins/><span>بانتظار التحصيل</span><Money value={data.awaiting}/>
           <small>دفعها الزبائن ولم تصل للبيت</small><ChevronLeft/>
         </button>
-        <button className="fw-metric" onClick={()=>changeTab("debt")}>
+        <div className="fw-metric">
           <Users/><span>ديون الزبائن</span><Money value={data.debt}/>
-          <small>تشمل المشتريات قبل الاستلام</small><ChevronLeft/>
-        </button>
+          <small>تشمل المشتريات قبل الاستلام</small>
+        </div>
       </div>
     </div>
     <div className="m5-pair">

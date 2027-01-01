@@ -1,4 +1,12 @@
 .ss-ops-root { min-width:0; direction:rtl }
+.ss-ops .ops-destinations {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px;margin-block:20px}
+.ss-ops .ops-destinations button.white {display:flex;align-items:center;justify-content:flex-start;gap:14px;min-height:86px;padding:16px;font-size:16px;font-weight:700}
+.ss-ops .ops-destinations button svg:first-child {width:44px;height:44px;padding:10px;background:#f4ebf5;color:#763867;border-radius:8px}
+.ss-ops .ops-destinations button:nth-child(2) svg:first-child {background:#e2f5ed;color:#146b53}
+.ss-ops .ops-destinations button:nth-child(3) svg:first-child {background:#eaf0ff;color:#345da3}
+.ss-ops .ops-destinations button svg:last-child {margin-inline-start:auto;width:18px}
+.ss-ops .ops-destinations button:is(:hover,:focus-visible) {border-color:currentColor}
+.ss-ops .ops-return {margin-block:6px 16px}
 .ss-ops { min-height:100dvh; direction:rtl }
 .ss-ops .ops-line,.ss-ops nav,.ss-ops .ops-stats>div,.ss-ops .ops-photos { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
 .ss-ops .ops-line { margin:14px 0; justify-content:flex-start }

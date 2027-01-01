@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { previewEnabled, previewRoute } from "../lib/previewRoute";
 import { useLocation, useNavigate } from "react-router-dom";
-import { PickupFrame } from "../components/redesign/PickupWorkspace";
+import { PickupFrame, PickupEntry } from "../components/redesign/PickupWorkspace";
 import { Truck } from "lucide-react";
 import { useAuthProfile } from "../hooks/useAuthProfile";
 import { getOrdersNavItems, getPickupDashboardTabs, getRoleLabel, isNavHrefActive } from "../lib/navigation";
@@ -109,6 +109,18 @@ export default function PickupDashboardPage() {
   }
 
   if (previewEnabled(location.search)) {
+    if (profile.role === "rahaf") {
+      const point = roleTabs.includes(requestedTab) ? requestedTab : null;
+      const choose = id => {
+        if (id) params.set("tab",id); else params.delete("tab");
+        navigate({pathname:location.pathname,search:params.toString()});
+      };
+      return <PickupFrame role={profile.role} activePage="pickup-dashboard"
+        title={point ? TAB_CONFIG[point].label : "الاستلام والتحصيل"}>
+        {point ? <><button className="white ops-return" onClick={()=>choose(null)}>العودة إلى مواقع الاستلام</button>
+          {renderPanel(point)}</> : <PickupEntry tabs={roleTabs} config={TAB_CONFIG} choose={choose}/>}
+      </PickupFrame>;
+    }
     const safeTab = roleTabs.includes(requestedTab) ? requestedTab : roleTabs[0];
     return <PickupFrame role={profile.role} title="الاستلام والتحصيل" tabs={roleTabs}
       current={safeTab} change={id=>{

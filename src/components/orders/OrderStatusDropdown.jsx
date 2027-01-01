@@ -1,21 +1,30 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
-import { ChevronDown, Clock, Truck, MapPin, CheckCircle } from "lucide-react";
+import { ChevronDown, Clock, Truck, MapPin, CheckCircle, ShoppingBag } from "lucide-react";
 
 const STATUSES = [
   {
-    id: "pending",
-    label: "قيد الانتظار",
-    description: "في انتظار وصول الطلب",
+    id: "preparing",
+    label: "يتم تجهيزه",
+    description: "مرحلة تجهيز الطلب",
     icon: Clock,
     color: "#b45309",
     bgColor: "rgba(251, 191, 36, 0.10)",
     borderColor: "rgba(251, 191, 36, 0.34)"
   },
   {
+    id: "waiting",
+    label: "يتم الانتظار",
+    description: "تم الشراء من SHEIN",
+    icon: ShoppingBag,
+    color: "#7c3aed",
+    bgColor: "rgba(124, 58, 237, 0.09)",
+    borderColor: "rgba(124, 58, 237, 0.30)"
+  },
+  {
     id: "arrived",
-    label: "تم وصول الطلب",
-    description: "يتم معالجة المشتريات",
+    label: "وصل",
+    description: "وصلت الطلبية",
     icon: Truck,
     color: "#2563eb",
     bgColor: "rgba(37, 99, 235, 0.10)",
@@ -32,7 +41,7 @@ const STATUSES = [
   },
   {
     id: "collected",
-    label: "تم التحصيل",
+    label: "\u0645\u0643\u062a\u0645\u0644",
     description: "تم معالجة الطلب كاملًا",
     icon: CheckCircle,
     color: "#47143F",
