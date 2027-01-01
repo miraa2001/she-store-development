@@ -104,7 +104,7 @@ test("staff ordinary pickups remain separate from custom payment permissions",as
 });
 
 test("staff client enables only staff receipt confirmation and rejects unverified saves",async()=>{
-  assert(canConfirmStaffPickup('maryamti'));assert(canConfirmStaffPickup('nablus'));
+  assert(canConfirmStaffPickup('tulkarmgher'));assert(!canConfirmStaffPickup('maryamti'));assert(!canConfirmStaffPickup('nablus'));assert(!canRecordPayment('tulkarmgher'));
   assert(!canConfirmStaffPickup('reem'));assert(!canRecordPayment('maryamti'));assert(!canRecordPayment('nablus'));
   const purchase={id:id(101),paid_price:100,picked_up:true,picked_up_at:'2026-10-22T10:00:00Z',received_amount:100};
   let params;
@@ -112,7 +112,7 @@ test("staff client enables only staff receipt confirmation and rejects unverifie
   assert.equal(await confirmStaffPickup({rpc:async(name,args)=>{params={name,args};return{data:valid};}},{requestId:id(800),purchase}),valid);
   assert.deepEqual(params,{name:'confirm_pickup_staff_receipt',args:{p_request_id:id(800),p_id:id(101),p_instant:false}});
   assert(!Object.hasOwn(params.args,'p_amount'));
-  await assert.rejects(confirmStaffPickup({rpc:async()=>({error:{code:'PGRST202'}})},{requestId:id(800),purchase}),/مريمتي ونابلس/);
+  await assert.rejects(confirmStaffPickup({rpc:async()=>({error:{code:'PGRST202'}})},{requestId:id(800),purchase}),/طولكرم غير/);
   for(const result of [null,{}, {...valid,purchase:{...purchase,picked_up:false}}, {...valid,purchase:{...purchase,received_amount:20}}, {...valid,purchase:{...purchase,id:id(102)}}, {...valid,purchase:{...purchase,picked_up_at:null}}]){
     await assert.rejects(confirmStaffPickup({rpc:async()=>({data:result})},{requestId:id(800),purchase}));
   }

@@ -4,7 +4,6 @@ import {
   PICKUP_DELIVERY,
   PICKUP_HOME,
   PICKUP_POINT,
-  PICKUP_POINT_NABLUS,
   formatPickupFormValue
 } from "./pickup";
 
@@ -294,21 +293,12 @@ export function normalizeOperationalPickupPoint(value) {
   return formatPickupFormValue(value, PICKUP_HOME);
 }
 
-export function getTransferPickupOptions(currentValue) {
+export function getTransferPickupOptions() {
   const options = [
     { value: PICKUP_HOME, label: "البيت" },
-    { value: PICKUP_POINT, label: "مريمتي" },
-    { value: PICKUP_POINT_NABLUS, label: "نابلس" },
+    { value: PICKUP_POINT, label: "طولكرم غير" },
     { value: PICKUP_DELIVERY, label: "توصيل" }
   ];
-  const normalizedCurrent = normalizeOperationalPickupPoint(currentValue);
-  if (normalizedCurrent && !options.some((option) => option.value === normalizedCurrent)) {
-    options.push({
-      value: normalizedCurrent,
-      label: formatPickupFormValue(normalizedCurrent, PICKUP_HOME)
-    });
-  }
-
   return options;
 }
 

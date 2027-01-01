@@ -1,3 +1,4 @@
+import StaffQueue from "./StaffQueue";
 import { previewRoute, hashSearch } from "../../lib/previewRoute";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Menu, ChevronLeft, LogOut, Package, Wallet, Truck, House, MapPin, Banknote, RefreshCw, Search, List, Columns2, Boxes, CheckCircle, Clock, Receipt } from "lucide-react";
@@ -69,7 +70,7 @@ function Group({ name, children, action }) {
   return <section className="ops-group"><div className="ops-line"><h3>{name}</h3>{action}</div>{children}</section>
 }
 
-export function PickupWorkspace({ rows, sections, all, toggle, selected, picker, search, setSearch, results, searching, openResult, error, loading, refresh, point, globalCollect, globalAmount, board, table, review }) {
+export function PickupWorkspace({ rows, orders, sections, all, toggle, selected, picker, search, setSearch, results, searching, openResult, error, loading, refresh, point, globalCollect, globalAmount, board, table, review }) {
   const [paying,setPaying] = useState(false);
   const [queryingLocation,setQueryingLocation] = useState(false);
   const [instantBusy,setInstantBusy] = useState(false);
@@ -119,6 +120,7 @@ export function PickupWorkspace({ rows, sections, all, toggle, selected, picker,
   useEffect(()=>{
     if(table.highlight) document.querySelector(".ss-ops tr[data-match=true]")?.scrollIntoView({block:"center"});
   },[table.highlight,loading]);
+  if (table.role === "tulkarmgher") return <StaffQueue {...{rows,orders,table,refresh,loading,error}}/>;
   return <>
     {review}
     {!instant && <Stats entries={[

@@ -4,7 +4,7 @@ export const remainingAmount = (row) => Math.max(0, Math.round((agreedAmount(row
 export const collectibleAmount = (row) => Math.max(0, Math.round((paidAmount(row) - Number(row.remitted_amount ?? 0)) * 100) / 100);
 export const canCollectPayment = (row) => !!row.picked_up && !row.collected && (collectibleAmount(row) > 0 || agreedAmount(row) === 0);
 export const canRecordPayment = (role) => role === "rahaf" || role === "reem";
-export const canConfirmStaffPickup = (role) => role === "maryamti" || role === "nablus";
+export const canConfirmStaffPickup = (role) => role === "tulkarmgher";
 
 export async function paymentRpc(client, name, args) {
   const { data, error } = await client.rpc(name, args);
@@ -12,7 +12,7 @@ export async function paymentRpc(client, name, args) {
     if (["PGRST202", "42883", "42703"].includes(error.code)) {
       if (name === "confirm_full_purchase_receipt") throw new Error("يلزم تشغيل تحديث الاستلام الكامل في Supabase أولاً.");
       throw new Error(name === "confirm_pickup_staff_receipt"
-        ? "يلزم تشغيل تحديث استلام نقاط مريمتي ونابلس في Supabase أولاً."
+        ? "يلزم تشغيل تحديث استلام نقطة طولكرم غير في Supabase أولاً."
         : "يلزم تشغيل تحديث الدفعات الجزئية في Supabase أولاً.");
     }
     throw error;

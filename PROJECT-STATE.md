@@ -49,7 +49,7 @@ Preserve pre-existing uncommitted Finance work.
 - React/Vite, Arabic RTL, hash routes. Explicit interface preferences travel inside the hash.
 - Existing page controllers retain data loading, readiness, permissions and actions.
 - Redesigned components render those controllers' data; legacy routes retained.
-- Dashboard links accept tab=home, pickup, nablus or delivery alongside redesign=1.
+- Dashboard links accept tab=home, pickup or delivery. Nablus and Maryamti retired; historical ledger keys remain.
 - Authorized locations count waiting purchases across eligible orders using the existing
   order-loading query. Unvisited locations have no badge. Transfers invalidate cached counts.
 
@@ -61,7 +61,7 @@ Preserve pre-existing uncommitted Finance work.
 - `src/components/redesign/pickup.css`: scoped preview styles.
 - `src/pages/PickupDashboardPage.jsx`: role-based location tabs.
 - `src/pages/HomePickupPage.jsx`: Home and Delivery.
-- `src/pages/PickupPointPage.jsx`: Maryamti and Nablus.
+- `src/pages/PickupPointPage.jsx`: طولكرم غير, staff queue in StaffQueue.jsx. After deployment follow supabase/maintenance/activate-tulkarmgher.sql. Keep the existing generic pickup value and cash source.
 - `src/pages/CollectionsPage.jsx`: Rahaf-only summary and transfers.
 - `src/components/pickup/InstantPickupSection.jsx` and `PurchasePaymentControl.jsx`: shared controls.
 - `src/lib/payments.js`, `src/lib/navigation.js`, `src/lib/pickup.js`: existing rules.

@@ -127,9 +127,8 @@ export default function App() {
         <Route path="/legacy/archive" element={<Navigate to={previewRoute("/orders",search)} replace />} />
         <Route path="/collections" element={<CollectionsPage />} />
         <Route path="/homepickup" element={<HomePickupPage />} />
-        <Route path="/pickuppoint" element={<PickupPointPage locationId="maryamti" />} />
+        <Route path="/pickuppoint" element={<PickupPointPage locationId="tulkarmgher" />} />
         <Route path="/pickuppoint-maryamti" element={<Navigate to={previewRoute("/pickuppoint",search)} replace />} />
-        <Route path="/pickuppoint-nablus" element={<PickupPointPage locationId="nablus" />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/legacy/:page" element={<LegacyFrame />} />
         <Route path="*" element={<Navigate to={previewRoute("/",search)} replace />} />

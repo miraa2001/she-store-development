@@ -127,7 +127,7 @@ export default function CustomersTab({
               >
                 {createPickupOptions.map((pickup) => (
                   <option key={pickup} value={pickup}>
-                    {pickup}
+                    {formatPickupDisplayLabel(pickup)}
                   </option>
                 ))}
               </select>
@@ -216,7 +216,7 @@ export default function CustomersTab({
                             >
                               {editingPickupOptions.map((pickup) => (
                                 <option key={pickup} value={pickup}>
-                                  {pickup}
+                                  {formatPickupDisplayLabel(pickup)}
                                 </option>
                               ))}
                             </select>

@@ -11,7 +11,7 @@ export const HOME_CASH_EXPENSE_CATEGORIES = [
   { value: "atm_deposit", label: "وضع مصاري في الصراف" },
   { value: "other", label: "أخرى" }
 ];
-export const HOME_CASH_SOURCE_LABELS = { home: "البيت", maryamti: "مريمتي", nablus: "نابلس", delivery: "توصيل" };
+export const HOME_CASH_SOURCE_LABELS = { home: "البيت", maryamti: "مريمتي / طولكرم غير", nablus: "نابلس", delivery: "توصيل" };
 
 function cashError(error) {
   if (["PGRST202", "42P01", "42883"].includes(error?.code)) {

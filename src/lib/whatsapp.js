@@ -112,7 +112,7 @@ export function buildPickupInquiryMessage() {
     "بتحبي تستلمي من:",
     `${EMOJI.pin} بيتي في الحي الجنوبي`,
     "أو",
-    `${EMOJI.pin} نقطة الاستلام مريمتي - مجمع ابو طريف والزغل الطابق الثاني`,
+    `${EMOJI.pin} نقطة الاستلام طولكرم غير`,
     "",
     `خبريني لو سمحتي ${EMOJI.heart}`
   ].join("\n");

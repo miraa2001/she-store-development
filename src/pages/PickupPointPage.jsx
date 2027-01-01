@@ -76,7 +76,7 @@ function toSortableTime(value) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-export default function PickupPointPage({ embedded = false, locationId = "maryamti" }) {
+export default function PickupPointPage({ embedded = false, locationId = "tulkarmgher" }) {
   const { profile } = useAuthProfile();
   const pickupLocation = useMemo(() => getPickupLocationById(locationId), [locationId]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -98,7 +98,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
   const [transferDialog, setTransferDialog] = useState(null);
   const [transferBusy, setTransferBusy] = useState(false);
   const location = useLocation();
-  const preview = previewEnabled(location.search);
+  const preview = previewEnabled(location.search) || profile.role === "tulkarmgher";
   const { notify } = useFeedback(preview);
   const [reviewCollection, reviewDialog] = useCollectionReview();
   const reportCounts = useLocationCounts();
@@ -109,17 +109,14 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
   const purchaseRowRefs = useRef(new Map());
 
   const isRahaf = profile.role === "rahaf";
-  const isReem = profile.role === "reem";
-  const isLocationRole = profile.role === pickupLocation.role;
-  const canAccessNablusForReem = isReem && pickupLocation.id === "nablus";
-  const canAccess = isRahaf || isLocationRole || canAccessNablusForReem;
-  const showManagerDetails = isRahaf || canAccessNablusForReem;
-  const canToggleAllOrders =
-    (isRahaf || canAccessNablusForReem) && (pickupLocation.id === "maryamti" || pickupLocation.id === "nablus");
+  const isLocationRole = profile.role === "tulkarmgher" && pickupLocation?.role === profile.role;
+  const canAccess = pickupLocation.id === locationId && (isRahaf || isLocationRole);
+  const showManagerDetails = isRahaf && canAccess;
+  const canToggleAllOrders = isRahaf;
   const shouldShowAllOrders = isLocationRole || (canToggleAllOrders && showAllOrdersMode);
   const sidebarLinks = useMemo(
-    () => (isRahaf || canAccessNablusForReem ? getOrdersNavItems(profile.role) : []),
-    [canAccessNablusForReem, isRahaf, profile.role]
+    () => (isRahaf ? getOrdersNavItems(profile.role) : []),
+    [isRahaf, profile.role]
   );
   const ordersMenuPortalTarget = typeof document !== "undefined" ? document.body : null;
   const pickupSearchPostFilter = useCallback(
@@ -246,6 +243,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
       const { data: purchaseRows, error: purchasesError } = await sb
         .from("purchases")
         .select(reportCounts ? "order_id, pickup_point, collected, ready_for_pickup, picked_up" : "order_id, pickup_point, collected, ready_for_pickup")
+        .eq("pickup_point", pickupLocation.pickupValue)
         .eq("ready_for_pickup", true)
         .eq("collected", false);
 
@@ -314,6 +312,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
         .from("purchases")
         .select("id, order_id, customer_name, price, paid_price, picked_up, picked_up_at, picked_up_by_email, pickup_point, ready_for_pickup, ready_for_pickup_at, collected, received_amount, remitted_amount, purchase_payments(id)")
         .in("order_id", orderIds)
+        .eq("pickup_point", pickupLocation.pickupValue)
         .eq("ready_for_pickup", true)
         .eq("collected", false)
         .order("created_at", { ascending: true });
@@ -334,7 +333,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
   }, [pickupLocation.id]);
 
   const loadAllOrdersTotal = useCallback(async () => {
-    if (!canAccess) {
+    if (!canAccess || isLocationRole) {
       setAllOrdersTotal(0);
       return;
     }
@@ -342,6 +341,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
     const { data, error: totalError } = await sb
       .from("purchases")
       .select("paid_price, price, pickup_point, ready_for_pickup, received_amount, remitted_amount")
+      .eq("pickup_point", pickupLocation.pickupValue)
       .eq("ready_for_pickup", true)
       .eq("picked_up", true)
       .eq("collected", false);
@@ -357,7 +357,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
       .reduce((sum, purchase) => sum + collectibleAmount(purchase), 0);
 
     setAllOrdersTotal(total);
-  }, [canAccess, pickupLocation.id]);
+  }, [canAccess, isLocationRole, pickupLocation.id, pickupLocation.pickupValue]);
 
   useEffect(() => {
     if (profile.loading || !profile.authenticated || !canAccess) return;
@@ -559,7 +559,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
       dir="rtl"
     >
       {preview ? <PickupFrame embedded={embedded} role={profile.role} title={pickupLocation.pageTitle}>
-        <PickupWorkspace rows={visiblePurchases} sections={pickupOrderSections}
+        <PickupWorkspace rows={visiblePurchases} sections={pickupOrderSections} orders={orders}
           all={shouldShowAllOrders} toggle={canToggleAllOrders ? setShowAllOrdersMode : null} selected={selectedOrder}
           picker={()=>setOrdersMenuOpen(true)} search={search} setSearch={setSearch} results={searchResults}
           searching={searchLoading} openResult={openSearchResult} error={error} loading={loadingOrders || loadingPurchases}

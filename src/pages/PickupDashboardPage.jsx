@@ -19,8 +19,7 @@ import pickupPointIcon from "../assets/icons/pickup-dashboard/pickup-point.png";
 
 const TAB_CONFIG = {
   home: { id: "home", label: "مستلمو البيت", icon: homePickupsIcon },
-  pickup: { id: "pickup", label: "مريمتي", icon: pickupPointIcon },
-  nablus: { id: "nablus", label: "الشخشير للأدوات المنزلية", icon: pickupPointIcon },
+  pickup: { id: "pickup", label: "طولكرم غير", icon: pickupPointIcon },
   delivery: { id: "delivery", label: "توصيل", Icon: Truck }
 };
 
@@ -68,8 +67,7 @@ export default function PickupDashboardPage() {
 
   function renderPanel(tabId) {
     if (tabId === "home") return <HomePickupPage key="home" embedded />;
-    if (tabId === "pickup") return <PickupPointPage key="pickup" embedded locationId="maryamti" />;
-    if (tabId === "nablus") return <PickupPointPage key="nablus" embedded locationId="nablus" />;
+    if (tabId === "pickup") return <PickupPointPage key="pickup" embedded locationId="tulkarmgher" />;
     if (tabId === "delivery") return <HomePickupPage key="delivery" embedded pickupPoint={PICKUP_DELIVERY} />;
     return null;
   }

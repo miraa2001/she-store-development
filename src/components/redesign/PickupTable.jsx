@@ -47,7 +47,7 @@ export default function PickupTable({ onPaying, paying: siblingBusy, rows, role,
   </tr></thead><tbody>{rows.map(r => {
     const editing = editor?.id === r.id;
     const locked = busy || paying || siblingBusy;
-    return <tr key={r.id} ref={node => bind?.(r.id,node)} data-id={r.id} data-done={!!r.picked_up} data-match={highlight===r.id}>
+    return <tr key={(r.instant ? "instant:" : "purchase:")+r.id} ref={node => bind?.(r.id,node)} data-id={r.id} data-done={!!r.picked_up} data-match={highlight===r.id}>
       <td data-label="الزبون"><strong>{r.customer_name}</strong>
         {!!photos && !!r.images?.length && <div className="ops-photos">{r.images.map((url,i)=><button key={i} aria-label={r.customer_name+" صورة "+(i+1)} onClick={()=>photos(r.images,i,r.customer_name)}><img src={url} alt="" loading="lazy"/></button>)}</div>}
       </td>
@@ -55,7 +55,7 @@ export default function PickupTable({ onPaying, paying: siblingBusy, rows, role,
         <input type="number" aria-label="السعر المتفق عليه" min="0" step="0.01" autoFocus value={editor.value} disabled={editor.saving} onChange={e=>editor.change(e.target.value)} onKeyDown={e=>{if(e.key==="Escape")editor.cancel()}}/>
         <IconButton type="submit" icon={Check} label="حفظ" disabled={editor.saving}/><IconButton icon={X} label="إلغاء" disabled={editor.saving} onClick={editor.cancel}/>
       </form> : <>{money(agreedAmount(r))}{admin && editor && <IconButton icon={Pencil} label="تعديل السعر" disabled={locked || editor.saving} onClick={()=>editor.start(r)}/>}</>}</td>
-      <td data-label="الاستلام والدفع"><fieldset disabled={!!busy || (siblingBusy && !paying)}><PurchasePaymentControl preview purchase={r} role={role} instant={instant} onSaved={saved} onBusy={setPaying}/></fieldset>
+      <td data-label="الاستلام والدفع"><fieldset disabled={!!busy || (siblingBusy && !paying)}><PurchasePaymentControl preview purchase={r} role={role} instant={instant || !!r.instant} onSaved={saved} onBusy={setPaying}/></fieldset>
         <small className="ops-tag" data-state={!r.picked_up?"wait":remainingAmount(r)>0?"due":"paid"}>{!r.picked_up?"غير مستلم":remainingAmount(r)>0?"دفعة جزئية":"تم الاستلام"}</small></td>
       <td data-label="المدفوع">{money(paidAmount(r))}</td>
       <td data-label="المتبقي" className={remainingAmount(r)>0?"ops-debt":""}>{money(remainingAmount(r))}</td>

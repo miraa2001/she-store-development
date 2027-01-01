@@ -3,22 +3,22 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
-test("Reem shares Nablus manager details without gaining locations or admin actions", async () => {
+test("Only Rahaf and the new location staff can open the pickup point", async () => {
   const source = await readFile(new URL("../src/pages/PickupPointPage.jsx", import.meta.url), "utf8");
   const start = source.indexOf('  const isRahaf = profile.role === "rahaf";');
   const end = source.indexOf("  const sidebarLinks", start);
   const policy = source.slice(start, end);
   for (const [role, location, access, details] of [
-    ["rahaf", "nablus", true, true],
-    ["rahaf", "maryamti", true, true],
-    ["reem", "nablus", true, true],
-    ["reem", "maryamti", false, false],
-    ["nablus", "nablus", true, false],
-    ["maryamti", "maryamti", true, false],
+    ["rahaf", "nablus", false, false],
+    ["rahaf", "tulkarmgher", true, true],
+    ["reem", "nablus", false, false],
+    ["reem", "tulkarmgher", false, false],
+    ["nablus", "nablus", false, false],
+    ["tulkarmgher", "tulkarmgher", true, false],
     ["rawand", "nablus", false, false],
   ]) {
     const result = vm.runInNewContext(`${policy}; ({canAccess, showManagerDetails, isRahaf})`, {
-      profile: { role }, pickupLocation: { id: location, role: location }, showAllOrdersMode: false,
+      profile: { role }, locationId:location, pickupLocation: { id: "tulkarmgher", role: "tulkarmgher" }, showAllOrdersMode: false,
     });
     assert.equal(result.canAccess, access, `${role} at ${location}: access`);
     assert.equal(result.showManagerDetails, details, `${role} at ${location}: details`);

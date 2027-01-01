@@ -2,19 +2,17 @@ import { sb } from "./supabaseClient";
 
 // La Aura app access is intentionally blocked for now. To restore it later, map `laaura`
 // back to an active role here and re-enable its dedicated pickup-point config in `src/lib/pickup.js`.
-export const BLOCKED_LAAURA_ROLE = "blocked_laaura";
+export const BLOCKED_LOCATION_ROLE = "blocked_location";
 
 const EMAIL_ROLE_FALLBACK = {
   "rahaf@she-store.com": "rahaf",
   "reem@she-store.com": "reem",
   "rawand@she-store.com": "rawand",
-  "laaura@she-store.com": BLOCKED_LAAURA_ROLE,
-  "maryamti@she-store.com": "maryamti",
-  "nablus@she-store.com": "nablus"
+  "laaura@she-store.com": BLOCKED_LOCATION_ROLE,
 };
 
 export function isBlockedRole(role) {
-  return String(role || "").trim().toLowerCase() === BLOCKED_LAAURA_ROLE;
+  return String(role || "").trim().toLowerCase() === BLOCKED_LOCATION_ROLE;
 }
 
 function normalizeRole(rawRole, email = "") {
@@ -22,37 +20,28 @@ function normalizeRole(rawRole, email = "") {
   const normalizedEmail = String(email || "").trim().toLowerCase();
   const isLaauraEmail =
     normalizedEmail.includes("laaura") || normalizedEmail.includes("la.aura") || normalizedEmail.includes("aura");
-  const isMaryamtiEmail = normalizedEmail.includes("maryamti");
-  const isNablusEmail = normalizedEmail.includes("nablus");
+  if (["maryamti@she-store.com","nablus@she-store.com"].includes(normalizedEmail)) return BLOCKED_LOCATION_ROLE;
+  if (normalizedEmail === "tulkarmgher@she-store.com") {
+    return role === "pickup" ? "tulkarmgher" : BLOCKED_LOCATION_ROLE;
+  }
+  if (["maryamti","maryam","مريمتي","nablus","nabls","نابلس","tulkarmgher"].includes(role)) return BLOCKED_LOCATION_ROLE;
 
   if (!role) {
     if (normalizedEmail.includes("rahaf")) return "rahaf";
     if (normalizedEmail.includes("rawand")) return "rawand";
     if (normalizedEmail.includes("reem")) return "reem";
-    if (isMaryamtiEmail) return "maryamti";
-    if (isNablusEmail) return "nablus";
-    if (isLaauraEmail) return BLOCKED_LAAURA_ROLE;
+    if (isLaauraEmail) return BLOCKED_LOCATION_ROLE;
     return "viewer";
   }
 
   if (role === "rahaf" || role === "owner" || role === "admin") return "rahaf";
 
-  if (role === "maryamti" || role === "maryam" || role === "مريمتي") {
-    return "maryamti";
-  }
-
-  if (role === "nablus" || role === "nabls" || role === "نابلس") {
-    return "nablus";
-  }
-
   if (role === "pickup" || role === "pickuppoint" || role === "pickup point") {
-    if (isMaryamtiEmail) return "maryamti";
-    if (isNablusEmail) return "nablus";
-    if (isLaauraEmail) return BLOCKED_LAAURA_ROLE;
+    return BLOCKED_LOCATION_ROLE;
   }
 
   if (role === "laaura" || role === "la aura" || role === "aura") {
-    return BLOCKED_LAAURA_ROLE;
+    return BLOCKED_LOCATION_ROLE;
   }
 
   if (role === "rawand") return "rawand";
@@ -63,9 +52,7 @@ function normalizeRole(rawRole, email = "") {
     return "reem";
   }
 
-  if (isMaryamtiEmail) return "maryamti";
-  if (isNablusEmail) return "nablus";
-  if (isLaauraEmail) return BLOCKED_LAAURA_ROLE;
+  if (isLaauraEmail) return BLOCKED_LOCATION_ROLE;
 
   return role;
 }

@@ -1,3 +1,4 @@
+import { formatPickupDisplayLabel } from "../../lib/pickup";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Stepper, { Step } from "../common/Stepper";
 import { Sparkles, Trash2, Pencil, UserPlus, Search, Plus } from "lucide-react";
@@ -264,7 +265,7 @@ export default function PurchaseFormModal({
           <option value="">اختاري مكان الاستلام</option>
           {pickupOptions.map((option) => (
             <option key={option} value={option}>
-              {option}
+              {formatPickupDisplayLabel(option)}
             </option>
           ))}
         </select>

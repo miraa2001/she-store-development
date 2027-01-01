@@ -4,8 +4,7 @@ const ROLE_LABELS = {
   rahaf: "رهف",
   reem: "ريم",
   rawand: "روند",
-  maryamti: "مريمتي",
-  nablus: "الشخشير للأدوات المنزلية"
+  tulkarmgher: "طولكرم غير",
 };
 
 const PICKUP_NAV_ITEMS = PICKUP_POINT_LOCATIONS.map((location) => ({
@@ -27,8 +26,7 @@ const ORDERS_NAV_ACCESS = {
   rahaf: ["orders", "pickup-dashboard", "finance"],
   reem: ["orders", "pickup-dashboard", "homepickup"],
   rawand: ["orders", "pickup-dashboard", "homepickup"],
-  maryamti: ["orders", "pickuppoint"],
-  nablus: ["orders", "pickuppoint-nablus"]
+  tulkarmgher: ["pickuppoint"],
 };
 
 const PICKUP_SIDEBAR_LINKS_BY_ROLE = {
@@ -48,11 +46,10 @@ const PICKUP_SIDEBAR_LINKS_BY_ROLE = {
 };
 
 const PICKUP_TABS_BY_ROLE = {
-  rahaf: ["home", "pickup", "nablus", "delivery"],
-  reem: ["home", "nablus", "delivery"],
+  rahaf: ["home", "pickup", "delivery"],
+  reem: ["home", "delivery"],
   rawand: ["home", "delivery"],
-  maryamti: ["pickup"],
-  nablus: ["nablus"]
+  tulkarmgher: ["pickup"],
 };
 
 export function getRoleLabel(role) {

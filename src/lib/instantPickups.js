@@ -1,12 +1,11 @@
 import { parseFinanceAmount } from "./finance";
-import { PICKUP_DELIVERY, PICKUP_HOME, PICKUP_POINT, PICKUP_POINT_NABLUS } from "./pickup";
+import { PICKUP_DELIVERY, PICKUP_HOME, PICKUP_POINT } from "./pickup";
 import { sb } from "./supabaseClient";
 import { collectPayments } from "./payments";
 
 export const INSTANT_PICKUP_LOCATIONS = [
   { value: PICKUP_HOME, label: "البيت" },
-  { value: PICKUP_POINT, label: "مريمتي" },
-  { value: PICKUP_POINT_NABLUS, label: "نابلس" },
+  { value: PICKUP_POINT, label: "طولكرم غير" },
   { value: PICKUP_DELIVERY, label: "توصيل" }
 ];
 export const INSTANT_PICKUPS_CHANGED = "instant-pickups-changed";

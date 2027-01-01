@@ -20,52 +20,28 @@ const LEGACY_LAAURA_ALIASES = [
 ];
 
 const PICKUP_LOCATION_CONFIGS = {
-  maryamti: {
-    id: "maryamti",
-    role: "maryamti",
+  tulkarmgher: {
+    id: "tulkarmgher",
+    role: "tulkarmgher",
     tabId: "pickup",
     routePath: "/pickuppoint",
     routeHash: "#/pickuppoint",
     navId: "pickuppoint",
-    navLabel: "مريمتي",
-    dashboardLabel: "مريمتي",
-    pageTitle: "مريمتي",
-    pageSubtitle: "طلبات الاستلام في مريمتي",
+    navLabel: "طولكرم غير",
+    dashboardLabel: "طولكرم غير",
+    pageTitle: "طولكرم غير",
+    pageSubtitle: "",
     pickupValue: PICKUP_POINT,
-    pickupLabel: "مريمتي",
-    whatsappLocationLine: "مريمتي - مجمع ابو طريف والزغل الطابق الثاني",
+    pickupLabel: "طولكرم غير",
+    whatsappLocationLine: "طولكرم غير",
     whatsappHoursLine: "",
-    aliases: [
-      PICKUP_POINT,
-      PICKUP_POINT_MARYAMTI,
-      "Maryamti",
-      "maryamti",
-      "مريمتي",
-      ...LEGACY_LAAURA_ALIASES
-    ]
+    aliases: [PICKUP_POINT, "طولكرم غير", "tulkarmgher"]
   },
-  nablus: {
-    id: "nablus",
-    role: "nablus",
-    tabId: "nablus",
-    routePath: "/pickuppoint-nablus",
-    routeHash: "#/pickuppoint-nablus",
-    navId: "pickuppoint-nablus",
-    navLabel: "الشخشير للأدوات المنزلية",
-    dashboardLabel: "الشخشير للأدوات المنزلية",
-    pageTitle: "الشخشير للأدوات المنزلية",
-    pageSubtitle: "طلبات الاستلام في الشخشير للأدوات المنزلية",
-    pickupValue: PICKUP_POINT_NABLUS,
-    pickupLabel: "الشخشير للأدوات المنزلية",
-    whatsappLocationLine: "الشخشير للأدوات المنزلية - وسط البلد - شارع غرناطة مقابل ال KFC بجانب عالم اللحوم - نابلس",
-    whatsappHoursLine: "[ساعات الدوام]  : 9 صباحا - 6 مساءً",
-    aliases: [PICKUP_POINT_NABLUS, "نابلس", "nablus", "الشخشير", "الشخشير للأدوات المنزلية"]
-  }
 };
 
 export const PICKUP_POINT_LOCATIONS = Object.values(PICKUP_LOCATION_CONFIGS);
 export const PICKUP_POINT_ROLE_IDS = PICKUP_POINT_LOCATIONS.map((location) => location.role);
-export const CUSTOMER_PICKUP_OPTIONS = [PICKUP_HOME, PICKUP_POINT, PICKUP_POINT_NABLUS, PICKUP_DELIVERY];
+export const CUSTOMER_PICKUP_OPTIONS = [PICKUP_HOME, PICKUP_POINT, PICKUP_DELIVERY];
 
 export function normalizePickup(value) {
   return String(value || "")
@@ -88,11 +64,11 @@ function matchesAliases(value, aliases = []) {
 function matchesLocationPickup(value, location) {
   const normalized = normalizePickup(value);
   if (!normalized || normalized.includes("بيت") || normalized.includes("توصيل")) return false;
-  return matchesAliases(value, location?.aliases || []);
+  return location?.aliases.some(alias => normalizePickup(alias) === normalized) || false;
 }
 
-export function getPickupLocationById(locationId = "maryamti") {
-  return PICKUP_LOCATION_CONFIGS[locationId] || PICKUP_LOCATION_CONFIGS.maryamti;
+export function getPickupLocationById(locationId = "tulkarmgher") {
+  return PICKUP_LOCATION_CONFIGS[locationId] || PICKUP_LOCATION_CONFIGS.tulkarmgher;
 }
 
 export function getPickupLocationByRole(role) {
@@ -124,7 +100,6 @@ export function isNablusCity(value) {
 }
 
 export function getDefaultPickupForCity(city, fallback = DEFAULT_PICKUP_OPTION) {
-  if (isNablusCity(city)) return PICKUP_POINT_NABLUS;
   return fallback;
 }
 
@@ -132,7 +107,7 @@ export function formatPickupDisplayLabel(value, fallback = "—") {
   const text = String(value || "").trim();
   if (!text) return fallback;
   const pickupLocation = getPickupLocationByPickupPoint(text);
-  if (pickupLocation) return pickupLocation.pickupValue;
+  if (pickupLocation) return pickupLocation.pickupLabel;
   if (normalizePickup(text) === normalizePickup(PICKUP_HOME)) return PICKUP_HOME;
   return text;
 }
@@ -149,7 +124,7 @@ export function formatPickupFormValue(value, fallback = DEFAULT_PICKUP_OPTION) {
 
 export function getPreferredPickupForCustomer(customer, fallback = DEFAULT_PICKUP_OPTION) {
   const explicitPickup = formatPickupFormValue(customer?.usual_pickup_point, "");
-  if (explicitPickup) return explicitPickup;
+  if (CUSTOMER_PICKUP_OPTIONS.includes(explicitPickup)) return explicitPickup;
   return getDefaultPickupForCity(customer?.city, fallback);
 }
 
@@ -167,12 +142,14 @@ export function isLaauraPickup(value) {
   return matchesAliases(value, LEGACY_LAAURA_ALIASES);
 }
 
-export function isMaryamtiPickup(value) {
-  return matchesLocationPickup(value, PICKUP_LOCATION_CONFIGS.maryamti);
+export function isTulkarmPickup(value) {
+  return matchesLocationPickup(value, PICKUP_LOCATION_CONFIGS.tulkarmgher);
 }
 
+export const isMaryamtiPickup = isTulkarmPickup;
+
 export function isNablusPickup(value) {
-  return matchesLocationPickup(value, PICKUP_LOCATION_CONFIGS.nablus);
+  return matchesAliases(value, [PICKUP_POINT_NABLUS, "نابلس", "nablus"]);
 }
 
 export function isPickupPointPickup(value) {
@@ -181,7 +158,7 @@ export function isPickupPointPickup(value) {
 
 export function isPickupPointForLocation(value, locationId) {
   const location = getPickupLocationById(locationId);
-  return matchesLocationPickup(value, location);
+  return location.id === locationId && value === location.pickupValue;
 }
 
 export const isAuraPickup = isLaauraPickup;

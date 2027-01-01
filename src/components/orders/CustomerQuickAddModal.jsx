@@ -1,3 +1,4 @@
+import { formatPickupDisplayLabel } from "../../lib/pickup";
 export default function CustomerQuickAddModal({
   preview = false,
   open,
@@ -78,7 +79,7 @@ export default function CustomerQuickAddModal({
               >
                 {pickupOptions.map((option) => (
                   <option key={option} value={option}>
-                    {option}
+                    {formatPickupDisplayLabel(option)}
                   </option>
                 ))}
               </select>

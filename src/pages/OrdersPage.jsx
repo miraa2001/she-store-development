@@ -56,13 +56,10 @@ import { hasGeminiKey, resolveTotalFromGemini, runGeminiCartAnalysis } from "../
 import { getOrdersNavItems, getRoleLandingHref, isNavHrefActive } from "../lib/navigation";
 import {
   DEFAULT_PICKUP_OPTION,
-  PICKUP_POINT_NABLUS,
-  getDefaultPickupForCity,
   getPreferredPickupForCustomer,
   formatPickupDisplayLabel,
   formatPickupFormValue,
   getPickupOptionsWithCurrentValue,
-  isNablusCity,
   isPickupPointRole
 } from "../lib/pickup";
 import { signOutAndRedirect } from "../lib/session";
@@ -117,17 +114,7 @@ function createEmptyForm(orderId, customers) {
   };
 }
 
-function syncPickupWithCityChange(nextCity, currentPickup) {
-  if (isNablusCity(nextCity)) {
-    return getDefaultPickupForCity(nextCity, DEFAULT_PICKUP_OPTION);
-  }
 
-  if (formatPickupFormValue(currentPickup, "") === PICKUP_POINT_NABLUS) {
-    return DEFAULT_PICKUP_OPTION;
-  }
-
-  return currentPickup;
-}
 
 
 function Icon({ name, className = "" }) {
@@ -379,22 +366,14 @@ export default function OrdersPage() {
     setCustomerForm((prev) => {
       const next = typeof updater === "function" ? updater(prev) : updater;
       if (!next || typeof next !== "object") return prev;
-      if (String(next.city || "").trim() === String(prev.city || "").trim()) return next;
-      return {
-        ...next,
-        pickup: syncPickupWithCityChange(next.city, next.pickup)
-      };
+      return next;
     });
   }, []);
 
   const updateQuickCustomerForm = useCallback((patch) => {
     setQuickCustomerForm((prev) => {
       const next = { ...prev, ...(patch || {}) };
-      if (String(next.city || "").trim() === String(prev.city || "").trim()) return next;
-      return {
-        ...next,
-        pickup: syncPickupWithCityChange(next.city, next.pickup)
-      };
+      return next;
     });
   }, []);
 
