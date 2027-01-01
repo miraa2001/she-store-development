@@ -74,7 +74,7 @@ export default function FinanceWorkspace({ redesign = false, embedded = false })
       {redesign && notice && <div role="status" className="fa-saved">{notice}<button onClick={()=>setNotice("")}>إغلاق</button></div>}
       {redesign && action && <FinanceActions action={action} close={()=>setAction(null)} done={completed}/>}
       {error ? <div className="fw-error" role="alert"><strong>تعذر تأكيد البيانات المالية</strong><p>{error}</p><button onClick={refresh}>إعادة المحاولة</button></div> : null}
-      {loading && !data ? <div className="fw-loading"><LoaderCircle className="fw-spin" size={24} /><span>جاري تحميل السجلات المالية</span></div> : null}
+      {loading && !data ? <div className="fw-loading" role="status"><LoaderCircle className="fw-spin" size={24} /><span>جاري تحميل السجلات المالية</span></div> : null}
       {data ? <>
         {!redesign && activeTab !== "overview" ? <div className="fw-summary-strip" aria-label="الأرصدة الحالية"><div><Wallet size={17} /><span>مصاري البيت</span><Money value={data.cash} /></div><div><span>بانتظار التحصيل</span><Money value={data.awaiting} /></div><div><span>ديون الزبائن</span><Money value={data.debt} /></div><div><span>استحقاقات الأرباح</span><Money value={data.entitlement} /></div></div> : null}
         <div className="fw-view" key={activeTab} aria-busy={loading}>

@@ -1,3 +1,4 @@
+import { useFeedback } from "../redesign/feedback";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, LoaderCircle, RefreshCw, Scale, X } from "lucide-react";
 import { formatILS } from "../../lib/orders";
@@ -87,10 +88,11 @@ export default function PurchaseComparisonDialog({ preview = false, purchases, o
     setGroups((current) => Array.from({ length: number }, (_, index) => current[index] || makeGroup(index)));
   }
 
-  function close() {
+  const { ask } = useFeedback(preview);
+  async function close() {
     if (saving) return;
     const uncertain = !!request.current;
-    if (uncertain && !window.confirm("نتيجة الحفظ غير مؤكدة. إغلاق المقارنة وتحديث المشتريات؟")) return;
+    if (uncertain && !await ask("نتيجة الحفظ غير مؤكدة. إغلاق المقارنة وتحديث المشتريات؟")) return;
     stopWorker();
     onClose(uncertain);
   }
@@ -151,7 +153,7 @@ export default function PurchaseComparisonDialog({ preview = false, purchases, o
     try {
       if (!request.current) {
         const payload = buildComparisonPayload(rows, groups, assignments);
-        if (!window.confirm(`تأكيد توزيع ${summary.included} مشترى على ${groups.length} طلب؟`)) return;
+        if (!await ask(`تأكيد توزيع ${summary.included} مشترى على ${groups.length} طلب؟`)) return;
         request.current = { id: crypto.randomUUID(), groups: payload };
       }
       setSaving(true);

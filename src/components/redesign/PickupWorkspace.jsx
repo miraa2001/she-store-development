@@ -127,9 +127,9 @@ export function PickupWorkspace({ rows, sections, all, toggle, selected, picker,
     ]}/>}
     <div className="ops-line">
       {!instant && <p className="ops-guide">علامة الاستلام تسجّل الدفع الكامل. للدفعة الأولى اختاري «دفع جزئي». التحصيل ينقل المبلغ المدفوع إلى مصاري البيت.</p>}
-      <nav><button aria-pressed={!instant} disabled={locked} onClick={()=>setInstant(false)}>المشتريات <b>{rows.length}</b></button>
+      <nav aria-label="نوع الاستلام"><button aria-pressed={!instant} disabled={locked} onClick={()=>setInstant(false)}>المشتريات <b>{rows.length}</b></button>
         <button aria-pressed={instant} disabled={locked} onClick={()=>setInstant(true)}>استلام فوري</button></nav>
-      {instant?<input type="search" placeholder="بحث باسم الزبون" value={term} onChange={e=>setTerm(e.target.value)}/>:
+      {instant?<input type="search" aria-label="بحث باسم الزبون" placeholder="بحث باسم الزبون" value={term} onChange={e=>setTerm(e.target.value)}/>:
       <><div className="ops-search" onFocus={()=>setShowResults(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setShowResults(false)}} onKeyDown={e=>{if(e.key==="Escape")setShowResults(false)}}><label className="flex"><Search/><input type="search" aria-label="بحث باسم الزبون" placeholder="بحث باسم الزبون" disabled={locked} value={search} onChange={e=>{setShowResults(true);setSearch(e.target.value)}}/></label>
         {showResults && search.trim().length>=2 && <div>{searching?"جاري البحث…":results.map(r=><button key={r.id} onClick={()=>choose(r)}>{r.customer_name} · {r.orderName} {money(agreedAmount(r))}</button>)}</div>}</div>
       <select aria-label="حالة الدفع" disabled={locked} value={filter} onChange={e=>setFilter(e.target.value)}>
@@ -139,7 +139,7 @@ export function PickupWorkspace({ rows, sections, all, toggle, selected, picker,
     </div>
     {instant?<InstantPickupSection preview onPaymentBusy={setInstantBusy} pickupPoint={point} role={table.role} search={term}/>:<>
       <div className="ops-line">
-        {toggle && <nav><button disabled={locked} aria-pressed={all} onClick={()=>toggle(true)}>كل الطلبات</button><button disabled={locked} aria-pressed={!all} onClick={()=>{toggle(false);picker()}}>حسب الطلبات</button></nav>}
+        {toggle && <nav aria-label="عرض الطلبيات"><button disabled={locked} aria-pressed={all} onClick={()=>toggle(true)}>كل الطلبات</button><button disabled={locked} aria-pressed={!all} onClick={()=>{toggle(false);picker()}}>حسب الطلبات</button></nav>}
         {!all && <button className="white" disabled={locked} onClick={picker}><Package/>{selected?.orderName||"الطلبات"}</button>}
         {all && <button className="white" aria-pressed={grouped} disabled={locked} onClick={()=>setGrouped(!grouped)}><List/>{grouped?"قائمة موحدة":"تجميع حسب الطلب"}</button>}
         {board && <button className="white" disabled={locked} onClick={board.toggle}><Columns2/>{board.active?"جدول":"لوحة"}</button>}
@@ -164,7 +164,7 @@ export function CollectionsWorkspace({ methods,total,overall,selected,picker,tra
   return <>
     <Stats entries={[["إجمالي التحصيل لكل الطلبات",money(overall),Wallet],["إجمالي الطلبية",money(total),Receipt],["محصّل ومستلم",money(sum("pickedCollectedSum")),CheckCircle],["مستلم وغير محصّل",money(sum("pickedNotCollectedSum")),Clock]]}/>
     <div className="ops-line"><button className="mainbtn" onClick={picker}><Package/>{selected?.orderName||"الطلبات"}</button>
-      <input type="search" placeholder="بحث باسم الزبون" value={term} onChange={e=>setTerm(e.target.value)}/>
+      <input type="search" aria-label="بحث باسم الزبون" placeholder="بحث باسم الزبون" value={term} onChange={e=>setTerm(e.target.value)}/>
       <select aria-label="حالة التحصيل" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">كل المستلمين</option><option value="yes">محصّل</option><option value="no">غير محصّل</option></select>
       <IconButton label="تحديث" icon={RefreshCw} onClick={()=>refresh()} disabled={loading}/>
     </div>

@@ -1,0 +1,9 @@
+.ss-feedback{margin:auto;padding:24px;width:min(410px,calc(100% - 32px));border:1px solid #e9dfea;border-radius:16px;background:white;color:#351e36;text-align:right;font:500 14px/1.8 SheAlexandria,Alexandria,sans-serif;box-shadow:0 14px 50px #31092f22;overflow-wrap:anywhere}
+.ss-feedback::backdrop{background:#30102d66;backdrop-filter:blur(3px)}
+.ss-feedback h2{font:700 18px/1.6 SheAlexandria,sans-serif;margin:0;color:#531442}
+.ss-feedback p{margin:12px 0 23px;white-space:pre-line}
+.ss-feedback footer{display:flex;gap:10px}
+.ss-feedback button{flex:1;cursor:pointer;font:inherit;color:#fff;background:#501641;border:0;border-radius:8px;padding:10px 14px;min-height:44px}
+.ss-feedback button:first-child:not(:only-child){background:#f7eef5;color:#531442}
+.ss-feedback button:hover{filter:brightness(.94)}
+.ss-feedback button:focus-visible{outline:2px solid #93477e;outline-offset:3px}

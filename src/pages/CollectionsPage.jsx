@@ -1,3 +1,4 @@
+import { useFeedback } from "../components/redesign/feedback";
 import { PickupFrame, PickupWorkspace, CollectionsWorkspace } from "../components/redesign/PickupWorkspace";
 import { previewRoute } from "../lib/previewRoute";
 import { useCollectionReview } from "../components/redesign/PickupTable";
@@ -65,6 +66,7 @@ export default function CollectionsPage({ embedded = false }) {
   const [transferBusy, setTransferBusy] = useState(false);
   const location = useLocation();
   const preview = new URLSearchParams(location.search).get("redesign") === "1";
+  const { notify } = useFeedback(preview);
   const sidebarLinks = useMemo(() => getOrdersNavItems(profile.role), [profile.role]);
   const ordersMenuPortalTarget = typeof document !== "undefined" ? document.body : null;
 
@@ -255,7 +257,7 @@ export default function CollectionsPage({ embedded = false }) {
   function openTransferDialog(purchase) {
     if (profile.role !== "rahaf" || !purchase) return;
     if (purchase.collected) {
-      window.alert("لا يمكن نقل مشترى تم تحصيله.");
+      notify("لا يمكن نقل مشترى تم تحصيله.");
       return;
     }
     setTransferDialog(purchase);
@@ -272,7 +274,7 @@ export default function CollectionsPage({ embedded = false }) {
       await loadOrderCollections(selectedOrderId);
     } catch (error) {
       console.error(error);
-      window.alert(error?.message || "فشل نقل المشترى.");
+      notify(error?.message || "فشل نقل المشترى.");
     } finally {
       setTransferBusy(false);
     }

@@ -1,14 +1,16 @@
 import { previewRoute } from "./lib/previewRoute";
 import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import SessionTimeoutGuard from "./components/SessionTimeoutGuard";
-import OrdersPage from "./pages/OrdersPage";
-import PickupDashboardPage from "./pages/PickupDashboardPage";
-import FinancePage from "./pages/FinancePage";
-import CollectionsPage from "./pages/CollectionsPage";
-import HomePickupPage from "./pages/HomePickupPage";
-import PickupPointPage from "./pages/PickupPointPage";
-import LoginPage from "./pages/LoginPage";
-import WelcomeEntryPage from "./pages/WelcomeEntryPage";
+import { lazy, Suspense } from "react";
+import SessionLoader from "./components/common/SessionLoader";
+const OrdersPage = lazy(() => import("./pages/OrdersPage"));
+const PickupDashboardPage = lazy(() => import("./pages/PickupDashboardPage"));
+const FinancePage = lazy(() => import("./pages/FinancePage"));
+const CollectionsPage = lazy(() => import("./pages/CollectionsPage"));
+const HomePickupPage = lazy(() => import("./pages/HomePickupPage"));
+const PickupPointPage = lazy(() => import("./pages/PickupPointPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const WelcomeEntryPage = lazy(() => import("./pages/WelcomeEntryPage"));
 
 const pages = [
   { id: "index", title: "الطلبات", file: "index.html", note: "لوحة الطلبات الرئيسية" },
@@ -113,6 +115,7 @@ export default function App() {
   return (
     <>
       <SessionTimeoutGuard />
+      <Suspense fallback={<SessionLoader />}>
       <Routes>
         <Route path="/" element={<WelcomeEntryPage />} />
         <Route path="/migration" element={<Dashboard />} />
@@ -130,6 +133,7 @@ export default function App() {
         <Route path="/legacy/:page" element={<LegacyFrame />} />
         <Route path="*" element={<Navigate to={previewRoute("/",search)} replace />} />
       </Routes>
+      </Suspense>
     </>
   );
 }

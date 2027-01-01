@@ -1,3 +1,4 @@
+import { useFeedback } from "../components/redesign/feedback";
 import { useLocationCounts, countWaiting, PickupFrame, PickupWorkspace, CollectionsWorkspace } from "../components/redesign/PickupWorkspace";
 import { previewRoute } from "../lib/previewRoute";
 import { useCollectionReview } from "../components/redesign/PickupTable";
@@ -98,6 +99,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
   const [transferBusy, setTransferBusy] = useState(false);
   const location = useLocation();
   const preview = new URLSearchParams(location.search).get("redesign") === "1";
+  const { notify } = useFeedback(preview);
   const [reviewCollection, reviewDialog] = useCollectionReview();
   const reportCounts = useLocationCounts();
   const locationTab = pickupLocation.tabId;
@@ -433,7 +435,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
     const raw = String(paidEditor.value ?? "").trim();
     const nextVal = raw === "" ? null : Number(raw);
     if (raw !== "" && (!Number.isFinite(nextVal) || nextVal < 0)) {
-      window.alert("السعر المتفق عليه غير صحيح.");
+      notify("السعر المتفق عليه غير صحيح.");
       return;
     }
 
@@ -445,7 +447,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
 
     if (updateError) {
       console.error(updateError);
-      window.alert("فشل حفظ السعر المتفق عليه.");
+      notify("فشل حفظ السعر المتفق عليه.");
       setPaidEditor((prev) => ({ ...prev, saving: false }));
       return;
     }
@@ -462,7 +464,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
   function openTransferDialog(purchase) {
     if (!isRahaf || !purchase) return;
     if (purchase.collected || Number(purchase.received_amount) > 0) {
-      window.alert("لا يمكن نقل مشترى له دفعات مسجلة.");
+      notify("لا يمكن نقل مشترى له دفعات مسجلة.");
       return;
     }
     setTransferDialog(purchase);
@@ -481,7 +483,7 @@ export default function PickupPointPage({ embedded = false, locationId = "maryam
       await loadPurchases(selectedOrderIds);
     } catch (error) {
       console.error(error);
-      window.alert(error?.message || "فشل نقل المشترى.");
+      notify(error?.message || "فشل نقل المشترى.");
     } finally {
       setTransferBusy(false);
     }

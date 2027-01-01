@@ -1,4 +1,4 @@
-@font-face{font-family:SheAlexandria;src:url(../../assets/font.ttf)}.ss-v2 * { box-sizing:border-box }
+.ss-v2 * { box-sizing:border-box }
 .ss-v2 { --p:#47143f; --dim:#776e7b; --b:#e8e3eb; --pale:#f3eaf5; --ink:#2b2130; margin:0; color:var(--ink); font:15px/1.6 SheAlexandria,Tahoma,sans-serif; background:#f8f7fa }
 .ss-v2 button, .ss-v2 input, .ss-v2 textarea, .ss-v2 select { font:inherit; color:inherit }
 .ss-v2 button { cursor:pointer; background:none; border:0; font-size:14px; font-weight:500; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 13px; border-radius:11px; transition:.15s }

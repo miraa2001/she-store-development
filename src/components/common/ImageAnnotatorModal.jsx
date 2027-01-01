@@ -889,6 +889,8 @@ export default function ImageAnnotatorModal({
                   key={color}
                   type="button"
                   className={`color-swatch ${selectedColor === color ? "active" : ""}`}
+                  aria-label={preview ? `لون الرسم ${color}` : undefined}
+                  aria-pressed={preview ? selectedColor === color : undefined}
                   style={{ backgroundColor: color }}
                   onClick={() => setSelectedColor(color)}
                   disabled={isLoading || saving || applyingCrop}

@@ -1,0 +1,218 @@
+/* Scoped preview controls and responsive layout. */
+:is(.ss-v2,.ss-directory,.pc-overlay,.fa-dialog,.ss-ops-root,[data-directory],[data-ss-payment],[data-purchase-preview] .purchase-modal-backdrop) {
+  --dim:#685e6d;
+  --ring:#884179;
+  --raised:0 2px 6px #36113208;
+  font-variant-numeric:tabular-nums;
+  scroll-padding-block:12px 84px;
+}
+:is(.ss-v2,.ss-directory,.pc-overlay,.fa-dialog,.ss-ops-root,[data-directory],[data-ss-payment],[data-purchase-preview] .purchase-modal-backdrop)
+  :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible {
+  outline:2px solid var(--ring,#884179);
+  outline-offset:2px;
+  scroll-margin-block:12px 80px;
+}
+.ss-v2 aside :is(a,button):focus-visible { outline-color:#f9d5f0 }
+.ss-v2 .search:focus-within,.ss-ops .ops-search label:focus-within { border-color:#884179;box-shadow:0 0 0 3px #86477b18 }
+.ss-v2 .search input:focus-visible,.ss-ops .ops-search input:focus-visible { outline:none }
+.ss-v2 :is(.search,.fw-filters,.ops-search) input::placeholder,.pc-overlay input::placeholder,.fa-dialog input::placeholder { color:#756879;opacity:1 }
+.ss-v2 aside :is(a,button).active { box-shadow:inset -3px 0 #d59bcc }
+.ss-v2 aside :is(a,button) { min-height:42px }
+.ss-v2 :is(.card,.metric,.ops-stats,.ops-group,.fw-section,.fw-profile,.customer-item-card) :is(bdi,strong,.fw-money),
+.fa-dialog :is(input,bdi,b) { font-variant-numeric:tabular-nums }
+.ss-v2 .card,.ss-v2 .ss-directory .customer-item-card,.ss-v2 .ops-group,.ss-v2 .fw-preview .fw-section {
+  border-color:var(--b); box-shadow:var(--raised); border-radius:14px;
+}
+.ss-v2 .ops-group h3,.ss-v2 .fw-preview .fw-section-heading h2 { line-height:1.65;overflow-wrap:anywhere }
+.ss-ops .ops-scroll :is(th,td) { vertical-align:middle;line-height:1.65 }
+.ss-ops .ops-scroll th,.ss-v2 .fw-preview table th { color:#513853;font-weight:600 }
+.ss-ops .ops-scroll :is(time,bdi),.ss-v2 .fw-preview .fw-money { font-variant-numeric:tabular-nums }
+.ss-v2 .fw-preview .fw-tabs { scroll-padding-inline:10px }
+.ss-v2 .fw-preview .fw-tabs button:focus-visible { outline-offset:-3px }
+.ss-v2 .fw-preview .fw-tabs button[aria-current] { font-weight:700 }
+
+.ss-v2 .fw-preview .fw-event-description,.ss-v2 .fw-preview .fw-profile small { color:#665b6b }
+.ss-v2 .fw-preview .fw-event-description strong { color:var(--ink,#2b2130) }
+.ss-v2 .fw-preview .fw-event-description :is(time,small){ line-height:1.65 }
+.ss-v2 .fw-preview .fw-event summary,.ss-v2 .fw-preview .fw-order summary { scroll-margin-block:12px 76px }
+.ss-v2 .fw-preview .fw-mobile-actions nav { box-shadow:0 7px 24px #39133520 }
+.ss-v2 .fw-preview .fw-mobile-actions a { min-height:43px }
+.ss-v2 .fw-preview .fw-filters label { gap:6px;min-width:0 }
+.ss-v2 .fw-preview .fw-filters :is(input,select) { max-width:100%;min-width:0 }
+.ss-v2 .fw-preview .fw-section .fw-table-scroll,.ss-ops .ops-scroll { overscroll-behavior-inline:contain;scrollbar-width:thin }
+.ss-v2 .fw-preview .fw-section td,.ss-v2 .fw-preview .fw-section th { line-height:1.65;vertical-align:middle }
+.ss-v2 .fw-preview .fw-main .fw-event-description time { color:#685e6d }
+.ss-v2 .fw-preview .fw-tabs button[aria-current] { border-bottom:2px solid var(--p) }
+.ss-v2 .fw-preview :is(.fw-section,.fw-profile) button:disabled,.ss-v2 .ops-line button:disabled { cursor:not-allowed }
+.ss-v2 .ops-empty,.ss-v2 .fw-preview .fw-empty,.ss-v2 main .empty { color:var(--dim);padding:26px 14px;text-align:center;line-height:1.8 }
+.ss-v2 :is(.ops-empty,.fw-loading)[role=status] { color:var(--p);font-weight:500 }
+:is(.pc-overlay,.ss-directory,[data-directory],[data-purchase-preview] .comparison-workspace,.fa-dialog)
+  :is(.pc-error,[role=alert],.comparison-error):not(:empty) {
+  font-size:13px;line-height:1.75;color:#92223d;background:#fff1f4;padding:8px 12px;border-radius:8px;overflow-wrap:anywhere;
+}
+:is(.pc-overlay,.ss-directory,.ss-v2,.fa-dialog,[data-directory],[data-ss-payment],[data-purchase-preview] .purchase-modal-backdrop)
+  :is(input,select,textarea)[aria-invalid=true] { border-color:#a72a50;box-shadow:0 0 0 2px #a72a5014 }
+[data-purchase-preview] .toast[role=status] { font-family:SheAlexandria,sans-serif;max-width:calc(100vw - 28px);overflow-wrap:anywhere;border-radius:12px;line-height:1.7 }
+.pc-overlay .pc-window,.fa-dialog,.ss-v2 dialog,.ss-ops-root .pickup-transfer-modal { overscroll-behavior:contain }
+.fa-dialog .fa-body :is(input,select),.pc-overlay .pc-window :is(input,select) { scroll-margin-block:84px }
+.fa-dialog .fa-shares bdi { overflow-wrap:anywhere }
+.ss-v2 .card footer button,.ss-v2 .switch button { min-height:34px }
+.ss-v2 .ops-line nav button[aria-pressed=true] { font-weight:600 }
+@media (hover:hover) {
+  .ss-v2 .fw-preview .fw-tabs button:hover,.ss-v2 .fw-preview .fw-event summary:hover,.ss-ops .ops-scroll tr:not([data-done=true]):hover td { background:#faf5fb }
+  .ss-v2 .card:hover,.ss-v2 .ss-directory .customer-item-card:hover { border-color:#ccb5ce;box-shadow:0 3px 9px #41153a0c }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(.ss-v2,.pc-overlay,.fa-dialog,[data-directory]) :is(button,a,.card,.customer-item-card) {
+    transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s;
+  }
+}
+@media(max-width:1090px){
+  .ss-v2 header.wrap .mini { min-width:42px;min-height:42px;padding:8px }
+  .ss-v2 header.wrap .mini svg { width:21px;height:21px }
+  .ss-v2 .fw-preview .fw-main .fw-tabs button { min-height:44px;font-size:13px }
+  .ss-v2 .fw-preview .fw-main .fw-tabs { gap:4px;scrollbar-width:thin }
+}
+@media(max-width:800px){
+  .ss-v2 .ops-line nav[aria-label] { display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));width:100% }
+  .ss-v2 .ops-line nav[aria-label] button:only-child { grid-column:1/-1 }
+  .ss-v2 .ops-line nav[aria-label] button { min-width:0;min-height:42px;line-height:1.6;padding:7px 4px;overflow-wrap:anywhere;justify-content:center }
+  .ss-v2 .ops-line nav:not([aria-label]) { flex:1 1 auto;min-width:0 }
+  .ss-v2 .ops-line nav:not([aria-label]) button { min-height:40px }
+  .ss-v2 .ops-line .ops-search label,.ss-v2 .ops-line select { min-height:44px }
+  .ss-v2 .ops-line .ops-search button { min-height:42px }
+  .ss-v2 .ops-stats small,.ss-v2 .metric small,.ss-v2 .top small,.ss-v2 .fw-preview .fw-main .fw-event-description { font-size:12px;line-height:1.7 }
+  .ss-v2 .fw-preview .fw-filters input,.ss-v2 .fw-preview .fw-filters select { min-height:42px }
+  .ss-v2 .fw-preview .fw-filters input[type=date] { width:100%;min-width:0;box-sizing:border-box }
+  .ss-v2 .fw-preview .fw-heading .fw-icon-button { width:42px;height:42px }
+  .ss-v2 .fw-preview .fw-heading .fw-icon-button svg { width:18px;height:18px }
+  .ss-v2 .fw-preview .fw-mobile-actions { left:max(12px,env(safe-area-inset-left)) }
+  .ss-v2 .fw-preview .fw-main { padding-bottom:calc(80px + env(safe-area-inset-bottom)) }
+  .ss-v2 .fw-preview .fw-filters label { font-size:13px;line-height:1.65 }
+  .ss-v2 .fw-preview .fw-table-scroll table { font-size:13px }
+  .ss-v2 .card footer button,.ss-v2 .switch button,.ss-v2 .tools button,.ss-v2 .person button,.ss-v2 .white.picker,.ss-v2 .square { min-height:40px;min-width:38px }
+  .ss-v2 .ss-directory .customer-item-card .customer-item-actions .actions-menu-trigger { width:40px;height:40px }
+  .ss-v2 .ss-directory :is(.abandoned-stock-modes button,.instant-pickup-section-head button),.ss-v2 .ss-categories button { min-height:40px;font-size:12px }
+  .pc-overlay .pc-steps button,.pc-overlay .pc-actions button,.pc-overlay .pc-head button,.fa-dialog header button,[data-purchase-preview] .comparison-steps button { min-height:42px }
+  .pc-overlay .pc-head button,.fa-dialog header button { min-width:42px }
+  .pc-overlay .pc-steps button,.pc-overlay .pc-window .modal-images-actions button { font-size:12px }
+  .pc-overlay .pc-actions,.fa-dialog footer { padding-bottom:max(10px,env(safe-area-inset-bottom)) }
+  .ss-v2 main,.ss-v2 dialog,.ss-v2 .fw-preview { scroll-padding-bottom:80px }
+}
+@media(max-width:480px){
+  .ss-v2 .ops-line nav[aria-label]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ss-v2 .ops-line nav[aria-label] button:last-child:nth-child(odd){grid-column:1/-1}
+  .ss-v2 .ops-line nav[aria-label] button {font-size:13px;gap:7px}
+  .ss-v2 .fw-preview .fw-main .fw-tabs { display:flex;flex-wrap:wrap;row-gap:2px;column-gap:3px;overflow:visible }
+  .ss-v2 .fw-preview .fw-main .fw-tabs button { flex:1 0 23%;padding:7px 1px;font-size:12px;min-width:0;white-space:normal;gap:2px;line-height:1.6 }
+  .ss-v2 .fw-preview .fw-main .fw-tabs button svg { display:none }
+  .ss-v2 .fw-preview .fw-main .fw-tabs button[aria-current] { color:var(--p);background:var(--pale,#f3eaf5);border-radius:8px 8px 0 0 }
+  .ss-v2 .fw-preview .fw-main .fw-heading { gap:8px }
+  .ss-v2 .fw-preview .fw-filters { gap:10px }
+  .ss-v2 .fw-preview .fw-event>summary .fw-money { font-size:14px }
+}
+@media(max-width:370px){
+  .ss-v2 .card footer button { padding:4px;gap:3px }
+  .ss-v2 .ss-directory .top { flex-wrap:wrap }
+}
+@media (prefers-reduced-motion:reduce){
+  :is(.ss-v2,.pc-overlay,.fa-dialog,.ss-ops-root,.she-gate,.she-wait,[data-purchase-preview],[data-directory],[data-ss-payment],.ss-feedback),
+  :is(.ss-v2,.pc-overlay,.fa-dialog,.ss-ops-root,.she-gate,.she-wait,[data-purchase-preview],[data-directory],[data-ss-payment],.ss-feedback) :is(*,*::after,*::before) {
+    animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  .ss-v2 header .search,.ss-ops .ops-search label { transition:border-color .16s,box-shadow .16s }
+}
+.ss-v2 .ops-line nav button:not([aria-pressed=true]) { color:#64586a }
+.ss-v2 :is(.active,.white,.mainbtn):disabled { transform:none }
+.ss-v2 .metric small,.ss-v2 .metric i { color:var(--dim);font-style:normal }
+.ss-v2 .ss-directory .customer-item-card .actions-menu-trigger { display:inline-grid;place-items:center }
+.ss-v2 .fw-preview .fw-heading .fw-icon-button { display:inline-flex;align-items:center;justify-content:center;padding:7px }
+.ss-v2 .fw-preview .fw-error,.ss-v2 .fw-preview .fw-empty,.ss-v2 .ops-empty { overflow-wrap:anywhere }
+.ss-v2 .fw-preview .fw-loading { min-height:175px;display:flex;justify-content:center;align-items:center;gap:10px }
+.ss-v2 .fw-preview .fw-tabs [aria-current] svg,.ss-v2 .ops-line nav [aria-pressed=true] svg { stroke-width:2.2 }
+.ss-v2 .fw-preview .fw-loading svg { color:var(--p) }
+.ss-v2 .fw-preview .fw-filters label { color:#58465c;line-height:1.6 }
+.ss-v2 .fw-preview .fw-event summary .fw-money { white-space:nowrap }
+.ss-v2 .fw-preview .fw-event[open] summary { color:var(--p) }
+.ss-v2 .fw-preview .fw-event-description small { color:var(--dim) }
+.ss-v2 .fw-preview .fw-event-description { min-width:0;overflow-wrap:anywhere }
+.ss-v2 .fw-preview .fw-main .fw-tabs button[aria-current=page] { color:var(--p) }
+@media(max-width:800px) {
+  .ss-v2 .ops-line .ops-guide { font-size:13px;line-height:1.8 }
+  .ss-v2 .card .state .trigger { min-height:40px;font-size:12px }
+
+  .ss-v2 .fw-preview .fw-mobile-actions a { padding:10px 12px }
+  .ss-v2 .fw-preview .fw-mobile-actions nav { border:1px solid var(--b) }
+  .ss-v2 .ss-directory .instant-pickup-modes button,.ss-v2 .ss-directory .abandoned-stock-modes button { font-size:12px;line-height:1.6;min-height:42px }
+  .ss-v2 .ss-directory .customer-item-card :is(a,button):not([role=menuitem]) { min-height:38px }
+  .ss-v2 .ss-directory .customer-item-card .actions-menu-trigger { min-width:40px }
+  .ss-v2 .ss-pool .ss-categories button { min-height:40px }
+  .pc-overlay .pc-error,.pc-overlay .pc-status { font-size:13px;line-height:1.8 }
+  .ss-v2 .purchase-payment-actions label { min-height:37px }
+  .ss-v2 .fw-preview .fw-table-scroll td { overflow-wrap:normal;word-break:normal;min-width:88px }
+  .ss-v2 .fw-preview .fw-table-scroll td:first-child { min-width:132px;overflow-wrap:anywhere }
+  .ss-v2 .fw-preview .fw-table-scroll th { white-space:nowrap }
+  .ss-v2 .fw-preview .fw-table-scroll { scrollbar-width:thin;overscroll-behavior-inline:contain }
+}
+@media(max-width:390px){
+  .ss-v2 .ops-stats>div small { line-height:1.55 }
+  .ss-v2 .ops-line .ops-search { min-width:0 }
+  .ss-v2 .ops-search input[type=search] { min-width:0 }
+  .ss-v2 .ops-line nav:not([aria-label]) { flex:1 1 100% }
+  .ss-v2 .ops-line nav button[aria-pressed] { padding-inline:4px;gap:4px }
+  .ss-v2 .fw-preview .fw-main .fw-filters label:has(input[type=date]) { flex:1 1 100% }
+}
+/* Reserve a real track for the 17px disclosure icon and keep currency intact. */
+@media(max-width:640px){
+  .ss-v2 .fw-preview .fw-payment > summary {
+    grid-template-columns:minmax(0,1fr) minmax(0,38%) 18px;
+    gap:5px 9px;
+    padding-block:13px;
+  }
+  .ss-v2 .fw-preview .fw-payment > summary > span { min-width:0;overflow-wrap:anywhere }
+  .ss-v2 .fw-preview .fw-payment > summary > span:nth-child(3) { text-align:end;grid-row:1 / 3;grid-column:2 }
+  .ss-v2 .fw-preview .fw-payment > summary > span:nth-child(3) small { font-size:12px;line-height:1.6 }
+  .ss-v2 .fw-preview .fw-payment > summary .fw-money { display:inline-block;white-space:nowrap;font-size:13px }
+  .ss-v2 .fw-preview .fw-payment > summary .fw-money small { display:inline;margin:0;font-size:11px }
+  .ss-v2 .fw-preview .fw-payment > summary > svg { width:17px;grid-column:3;grid-row:1 / 3 }
+}
+@media (pointer:coarse) {
+  :is(.she-gate,.ss-v2,.pc-overlay,.fa-dialog,[data-directory],[data-purchase-preview] .purchase-modal-backdrop) :is(input,textarea,select):not([type=checkbox],[type=radio],[type=file]) { font-size:16px }
+}
+.ss-v2 .fw-preview .fw-heading .fw-heading-meta .fw-icon-button { width:40px;height:40px }
+.ss-v2 .fw-preview .fw-heading .fw-heading-meta .fw-icon-button svg { flex-shrink:0 }
+.ss-v2 .fw-preview .fw-heading .fw-heading-meta .m5-label { color:#695b6b }
+
+.ss-v2 .fw-preview .fw-heading .fw-heading-meta button[disabled] { cursor:wait }
+.ss-v2 .fw-preview .fw-main .fw-filters :is(input,select) { line-height:1.6 }
+.ss-v2 .fw-preview .fw-main .fw-table-scroll { max-width:100%;overflow-x:auto }
+.ss-v2 .fw-preview .fw-main .fw-section .fw-table-scroll td { font-variant-numeric:tabular-nums }
+.ss-v2 .fw-preview .fw-main .fw-section .fw-table-scroll th { color:#57405c }
+.ss-v2 .fw-preview .fw-main .fw-table-scroll { scroll-padding-inline:14px }
+.ss-v2 .ops-line .ops-search input { color:var(--ink,#2b2130) }
+.ss-v2 .ops-scroll :is(.purchase-partial-toggle,.purchase-payment-actor),.ss-v2 .ops-stats small { font-size:12px }
+.ss-v2 .ops-scroll .ops-tag { line-height:1.7 }
+@media(max-width:800px){
+  .ss-v2 .fw-preview .fw-heading .fw-heading-meta .fw-icon-button { min-height:42px;min-width:42px }
+  .ss-v2 .ops-scroll td:before { font-size:12px }
+  .ss-v2 .ops-line .white,.ss-v2 .ops-line .mainbtn,.ss-v2 .ops-group .ops-line .mainbtn { min-height:42px }
+  .ss-v2 .ops-line nav button[aria-pressed] { min-height:42px }
+  .ss-v2 .ops-line .ops-search input[type=search] { min-width:0;width:100% }
+  .ss-v2 .metric i { font-size:12px }
+  .ss-v2 .tools .square { min-width:40px;min-height:40px }
+  .ss-v2 .search input { min-width:0 }
+  .ss-v2 .ops-line nav[aria-label] button b { margin:0;min-width:21px }
+  .pc-overlay .pc-window .pc-steps button { font-size:12px }
+  .pc-overlay .pc-window .pc-head button { min-width:42px }
+  .ss-v2 .fw-preview .fw-tabs button[aria-current] { border-color:var(--p) }
+}
+@media(max-width:480px) {
+  .pc-overlay .annotator-toolbar .color-palette { display:grid;grid-template-columns:repeat(6, minmax(0,1fr));gap:6px;min-width:0;width:100%;padding:4px }
+  .pc-overlay .annotator-toolbar .color-palette :is(.color-swatch,.color-picker-btn) { min-width:26px;min-height:26px;justify-self:center }
+}
+.ss-v2 .fw-preview .fw-table-scroll:focus-visible,.ss-v2 .ops-scroll:focus-visible { outline-offset:-3px }
+.ss-v2 .ops-line .ops-search input:focus-visible { outline:none }
+.ss-v2 .ops-search:focus-within label { border-color:#94588b }
+.ss-v2 .ops-empty:not([role]) { border-top:1px solid var(--b) }

@@ -1,3 +1,4 @@
+import { useFeedback } from "../redesign/feedback";
 import PickupTable, { useCollectionReview } from "../redesign/PickupTable";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRightLeft, Banknote, LoaderCircle, RefreshCw, Trash2, UserPlus } from "lucide-react";
@@ -101,9 +102,10 @@ export default function InstantPickupSection({ preview = false, onPaymentBusy, p
     finally { setBusy(""); }
   }
 
+  const { ask } = useFeedback(preview);
   async function remove(row) {
     if (!isRahaf || row.picked_up || row.collected || busy || loading) return;
-    if (!window.confirm(`حذف المستلم الفوري ${row.customer_name}؟ لا يمكن التراجع عن الحذف.`)) return;
+    if (!await ask(`حذف المستلم الفوري ${row.customer_name}؟ لا يمكن التراجع عن الحذف.`)) return;
     setBusy(row.id);
     setError("");
     try { await deleteInstantPickup(row.id); }

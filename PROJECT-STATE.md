@@ -2,6 +2,18 @@
 
 ## Current milestone
 
+7A/7B together: opt-in publication on main. Default interface and legacy routes retained.
+7B: preview-scoped redesign/polish.css, accessible names and loading announcements.
+Local review (56 views, 5 widths) and fixture scripts stay outside Pages. 194 tests and
+production build passed; 509 kB Orders warning remains. No database operations.
+7A: App.jsx lazy routes + SessionLoader. main.jsx imports redesign/font.css.
+src/components/redesign/feedback.js: opt-in RTL modal feedback; preserve default native dialogs.
+Matched Vite builds, initial gzip JS including page dependencies: 388507 bytes before,
+148847 Welcome / 111557 Login after. Orders lazy chunk 509 kB warning, threshold unchanged.
+Chrome confirmed direct font downloads and rendering, auth, pickups, cancel/confirm and errors.
+194 tests passed. LegacyFrame /legacy/:page remains via /migration or explicit legacy links,
+including home.html login next, not the standard preview menus. No live data operations.
+
 Milestone 6: local opt-in auth screens, session loader, access states and order dialogs.
 src/components/redesign/AuthExperience.jsx, auth-experience.css and src/lib/previewRoute.js.
 Use /#/?redesign=1 or /#/login?redesign=1. Default routes retain original screens.

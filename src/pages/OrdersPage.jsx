@@ -2088,6 +2088,7 @@ export default function OrdersPage() {
               <button
                 type="button"
                 className="icon-btn tiny"
+                aria-label={preview ? "إغلاق تأكيد الحذف" : undefined}
                 onClick={closeConfirmDelete}
                 disabled={confirmDeleteBusy}
               >
@@ -2148,6 +2149,7 @@ export default function OrdersPage() {
               <button
                 type="button"
                 className="icon-btn tiny"
+                aria-label={preview ? "إغلاق نافذة الطلب" : undefined}
                 onClick={closeOrderDialog}
                 disabled={orderDialogBusy}
               >
@@ -2290,6 +2292,7 @@ export default function OrdersPage() {
               <button
                 type="button"
                 className="icon-btn tiny"
+                aria-label={preview ? "إغلاق إعدادات الطلب" : undefined}
                 onClick={closeOrderSettingsDialog}
                 disabled={orderSettingsDialogBusy}
               >
@@ -2365,6 +2368,7 @@ export default function OrdersPage() {
               <button
                 type="button"
                 className="icon-btn tiny"
+                aria-label={preview ? "إغلاق تعديل السعر" : undefined}
                 onClick={closePaidPriceDialog}
                 disabled={paidPriceDialogBusy}
               >
