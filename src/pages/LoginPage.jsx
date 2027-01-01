@@ -4,6 +4,7 @@ import { LoginScreen } from "../components/redesign/AuthExperience";
 import { useLocation, useNavigate } from "react-router-dom";
 import { sb } from "../lib/supabaseClient";
 import { getCurrentUserProfile, isBlockedRole } from "../lib/auth";
+import { isPickupPointRole, getPickupRoutePathForRole } from "../lib/pickup";
 import SessionLoader from "../components/common/SessionLoader";
 import SheStoreLogo from "../components/common/SheStoreLogo";
 
@@ -104,6 +105,12 @@ export default function LoginPage() {
     return previewRoute(normalizeNextRoute(params.get("next")), location.search);
   }, [location.search]);
 
+  function destinationFor(role) {
+    return isPickupPointRole(role)
+      ? previewRoute(getPickupRoutePathForRole(role), location.search)
+      : nextRoute;
+  }
+
   useEffect(() => {
     let mounted = true;
 
@@ -116,7 +123,7 @@ export default function LoginPage() {
           return;
         }
         if (profile?.authenticated) {
-          navigate(nextRoute, { replace: true });
+          navigate(destinationFor(profile.role), { replace: true });
           return;
         }
       } catch (sessionError) {
@@ -167,7 +174,7 @@ export default function LoginPage() {
     setLoading(false);
     setSuccess(true);
     window.setTimeout(() => {
-      navigate(nextRoute, { replace: true });
+      navigate(destinationFor(profile.role), { replace: true });
     }, 2350);
   };
 

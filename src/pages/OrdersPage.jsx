@@ -1,6 +1,6 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { previewEnabled, previewRoute } from "../lib/previewRoute";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { Archive, Package, ShoppingBag, UserPlus, Users } from "lucide-react";
 import "./orders-page.css";
@@ -642,6 +642,7 @@ export default function OrdersPage() {
 
   useEffect(() => {
     if (!profile.authenticated) return;
+    if (isPickupOnlyRole) return;
     if (!hasInitializedUrlState.current) return;
     // Let an incoming URL update the tab before writing local state back to it.
     if (pendingUrlTab.current !== null && pendingUrlTab.current !== activeTab) return;
@@ -663,18 +664,12 @@ export default function OrdersPage() {
     if (!changed) return;
     const query = params.toString();
     navigate(query ? `${location.pathname}?${query}` : location.pathname, { replace: true });
-  }, [activeTab, location.pathname, location.search, navigate, profile.authenticated]);
+  }, [activeTab, location.pathname, location.search, navigate, profile.authenticated, isPickupOnlyRole]);
 
   useEffect(() => {
     if (allowedTabs.includes(activeTab)) return;
     setActiveTab("orders");
   }, [activeTab, allowedTabs]);
-
-  useEffect(() => {
-    if (!profile.authenticated) return;
-    if (!isPickupOnlyRole) return;
-    window.location.hash = previewRoute(getRoleLandingHref(profile.role), location.search);
-  }, [isPickupOnlyRole, profile.authenticated, profile.role]);
 
   useEffect(() => {
     if (activeTab === "unassigned" && isRahaf) {
@@ -1766,6 +1761,10 @@ export default function OrdersPage() {
         </div>
       </div>
     );
+  }
+
+  if (isPickupOnlyRole) {
+    return <Navigate to={previewRoute(getRoleLandingHref(profile.role).slice(1), location.search)} replace />;
   }
 
   if (!canUseOrdersWorkbench) {
