@@ -148,7 +148,7 @@ test("partial purchase payments, cash and permission boundaries",async(t)=>{
 test("payment client validates cents and confirms results",async()=>{
   const row={id:id(100),paid_price:42,received_amount:12.25,remitted_amount:5};
   assert.equal(paidAmount(row),12.25);assert.equal(remainingAmount(row),29.75);assert.equal(collectibleAmount(row),7.25);
-  assert(canRecordPayment('reem'));assert(!canRecordPayment('nablus'));
+  assert(!canRecordPayment('reem'));assert(!canRecordPayment('nablus'));
   for(const amount of ['0','-1','1.001','Infinity','']) await assert.rejects(recordPayment({}, {purchase:row,amount}));
   const client={rpc:async()=>({data:{purchase:row,changed_receipt:false}})};
   assert.equal((await recordPayment(client,{requestId:id(900),purchase:row,amount:'9.76'})).purchase.id,row.id);

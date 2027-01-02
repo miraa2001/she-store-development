@@ -58,8 +58,8 @@ export async function recordHomeCashExpense({ requestId, category, amount, quant
   return data;
 }
 
-export async function cancelHomeCashExpense(expenseId) {
-  const { data, error } = await sb.rpc("cancel_home_cash_expense", { p_expense_id: expenseId });
+export async function cancelHomeCashExpense(expenseId,reason,expected) {
+  const { data, error } = await sb.rpc("finance_action", {p_kind:"expense",p_id:expenseId,p_reason:reason,p_expected:expected});
   if (error) throw cashError(error);
   return data;
 }

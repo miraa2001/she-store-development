@@ -14,6 +14,7 @@ export default function OrderLifecycleDialog({ order, currentStage, nextStage, e
   const [postal, setPostal] = useState(amount((Number(order.postalFee || 0) - Number(order.legacyPostalFee || 0)).toFixed(2)));
   const [source, setSource] = useState(order.postalFeeSource || "home");
   const [misc, setMisc] = useState(amount(order.miscDeduction));
+  const [reason,setReason]=useState("");
   const [reverse, setReverse] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -62,7 +63,7 @@ export default function OrderLifecycleDialog({ order, currentStage, nextStage, e
         additionalSpending: showSupplier ? Number(additional) : null,
         postalFee: showPostal ? Number(postal) : null,
         postalSource: showPostal ? source : null,
-        reverseCosts: reverse,
+        reverseCosts: reverse, reason: reason.trim(),
         confirmSourceChange: showPostal && !!order.postalFeeSource && order.postalFeeSource !== source
         ,editCosts,
         miscDeduction: showMisc ? Number(misc) : undefined
@@ -103,6 +104,10 @@ export default function OrderLifecycleDialog({ order, currentStage, nextStage, e
         <label><input type="radio" checked={reverse} onChange={() => setReverse(true)} /> عكس المصروف المرتبط بالمراحل التي أرجع عنها</label>
       </fieldset>}
       {error && <p role="alert">{error}</p>}
+      {(reverse || (showPostal && order.postalFeeSource && order.postalFeeSource!==source)) && <>
+        <label>سبب التراجع<input required value={reason} onChange={e=>setReason(e.target.value)}/></label>
+        <p>التغيير في مصاري البيت: <bdi>{formatILS((order.postalFeeSource==="home"?Number(order.postalFee):0)-(showPostal && source==="home"?Number(postal):0))} ₪</bdi></p>
+      </>}
       <button type="submit" disabled={busy}>{busy ? "جارٍ الحفظ…" : editing ? "حفظ التكاليف" : "تأكيد المرحلة والتكاليف"}</button>
     </form>
     <section className="order-stage-history" aria-label="سجل تكاليف الطلب">

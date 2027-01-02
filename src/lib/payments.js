@@ -3,7 +3,7 @@ export const paidAmount = (row) => Number(row.received_amount ?? 0);
 export const remainingAmount = (row) => Math.max(0, Math.round((agreedAmount(row) - paidAmount(row)) * 100) / 100);
 export const collectibleAmount = (row) => Math.max(0, Math.round((paidAmount(row) - Number(row.remitted_amount ?? 0)) * 100) / 100);
 export const canCollectPayment = (row) => !!row.picked_up && !row.collected && (collectibleAmount(row) > 0 || agreedAmount(row) === 0);
-export const canRecordPayment = (role) => role === "rahaf" || role === "reem";
+export const canRecordPayment = (role) => role === "rahaf";
 export const canConfirmStaffPickup = (role) => role === "tulkarmgher";
 
 export async function paymentRpc(client, name, args) {
@@ -31,8 +31,14 @@ export async function recordPayment(client, { requestId, purchase, amount, insta
 }
 
 export async function collectPayments(client, ids, instant = false) {
-  const data = await paymentRpc(client, "collect_purchase_payments", { p_ids: ids, p_instant: instant });
+  // Retain the request across timeouts and reloads until the server confirms it.
+  const key = "she:collection:" + instant + ":" + [...new Set(ids)].sort().join(",");
+  const storage = globalThis.sessionStorage;
+  const requestId = storage?.getItem(key) || crypto.randomUUID();
+  storage?.setItem(key, requestId);
+  const data = await paymentRpc(client, "collect_purchase_payments", { p_ids: ids, p_instant: instant, p_request_id: requestId });
   if (!Number.isFinite(Number(data)) || Number(data) < 0) throw new Error("لم يتم تأكيد التحصيل.");
+  if (storage?.getItem(key) === requestId) storage.removeItem(key);
   return Number(data);
 }
 

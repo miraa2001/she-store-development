@@ -566,7 +566,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
           ) : null}
           <small>{formatDateTime(purchase.picked_up_at)}</small>
         </footer>
-        <PickupReceiptLog purchase={purchase} />
+{isRahaf &&         <PickupReceiptLog purchase={purchase} />}
       </article>
     );
   }
@@ -621,7 +621,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
                   </span>
                 </th>
               ) : null}
-              <th className="pickup-receipt-log-cell">مؤكد عبر</th>
+              {isRahaf && <th className="pickup-receipt-log-cell">مؤكد عبر</th>}
             </tr>
           </thead>
           <tbody>
@@ -722,7 +722,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
                         </button>
                       </td>
                     ) : null}
-                    <td className="pickup-receipt-log-cell"><PickupReceiptLog purchase={purchase} showLabel={false} /></td>
+                    {isRahaf && <td className="pickup-receipt-log-cell"><PickupReceiptLog purchase={purchase} showLabel={false} /></td>}
                   </tr>
                 );
               })
@@ -1121,7 +1121,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
                                 </span>
                               </th>
                             ) : null}
-                            <th className="pickup-receipt-log-cell">مؤكد عبر</th>
+                            {isRahaf && <th className="pickup-receipt-log-cell">مؤكد عبر</th>}
                           </tr>
                         </thead>
                         <tbody>
@@ -1223,7 +1223,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
                                       </button>
                                     </td>
                                   ) : null}
-                                  <td className="pickup-receipt-log-cell"><PickupReceiptLog purchase={purchase} showLabel={false} /></td>
+                                  {isRahaf && <td className="pickup-receipt-log-cell"><PickupReceiptLog purchase={purchase} showLabel={false} /></td>}
                                 </tr>
                               );
                             })

@@ -313,7 +313,7 @@ export async function fetchOrdersWithSummary() {
   });
 }
 
-export async function transitionOrderLifecycle({ orderId, nextStage, requestId, giftCard, additionalSpending, postalFee, postalSource, reverseCosts = false, confirmSourceChange = false, editCosts = false, miscDeduction }) {
+export async function transitionOrderLifecycle({ orderId, nextStage, requestId, giftCard, additionalSpending, postalFee, postalSource, reverseCosts = false, confirmSourceChange = false, editCosts = false, miscDeduction, reason }) {
   const { data, error } = await sb.rpc("transition_order_lifecycle", {
     p_order_id: orderId,
     p_request_id: requestId,
@@ -322,6 +322,7 @@ export async function transitionOrderLifecycle({ orderId, nextStage, requestId, 
     p_additional_spending: additionalSpending,
     p_postal_fee: postalFee,
     p_postal_source: postalSource,
+    ...(reverseCosts || confirmSourceChange ? {p_reason:reason} : {}),
     p_reverse_costs: reverseCosts,
     p_confirm_source_change: confirmSourceChange,
     p_edit_costs: editCosts,

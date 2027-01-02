@@ -164,14 +164,15 @@ export function PickupWorkspace({ rows, orders, sections, all, toggle, selected,
   },[table.highlight,loading]);
   if (table.role === "tulkarmgher") return <StaffQueue {...{rows,orders,table,refresh,loading,error}}/>;
   return <>
+    {admin && <a className="white" href={previewRoute("#/finance?view=collections",hashSearch())}>إيصالات التحصيل</a>}
     {review}
     {!admin && !instant && <Stats entries={[
       ["بانتظار الاستلام",waiting,Boxes],["تم الاستلام",received.length,CheckCircle],
       ["متبقي على المستلمين",money(received.reduce((s,r)=>s+remainingAmount(r),0)),Clock],
-      ["بانتظار التحصيل",money(rows.filter(r=>r.picked_up).reduce((s,r)=>s+collectibleAmount(r),0)),Banknote]
+
     ]}/>}
     <div className="ops-line">
-      {!admin && !instant && <p className="ops-guide">علامة الاستلام تسجّل الدفع الكامل. للدفعة الأولى اختاري «دفع جزئي». التحصيل ينقل المبلغ المدفوع إلى مصاري البيت.</p>}
+
       <nav aria-label="نوع الاستلام"><button aria-pressed={!instant} disabled={locked} onClick={()=>setInstant(false)}>المشتريات <b>{rows.length}</b></button>
         <button aria-pressed={instant} disabled={locked} onClick={()=>setInstant(true)}>استلام فوري</button></nav>
       {instant?<input type="search" aria-label="بحث باسم الزبون" placeholder="بحث باسم الزبون" value={term} onChange={e=>setTerm(e.target.value)}/>:
@@ -179,7 +180,7 @@ export function PickupWorkspace({ rows, orders, sections, all, toggle, selected,
         {showResults && search.trim().length>=2 && <div>{searching?"جاري البحث…":results.map(r=><button key={r.id} onClick={()=>choose(r)}>{r.customer_name} · {r.orderName} {money(agreedAmount(r))}</button>)}</div>}</div>
       <select aria-label="حالة الدفع" disabled={locked} value={filter} onChange={e=>setFilter(e.target.value)}>
         <option value="all">كل الحالات</option><option value="waiting">غير مستلم</option><option value="received">تم الاستلام</option>
-        <option value="debt">دفعات جزئية</option><option value="full">دفع كامل</option><option value="pending">بانتظار التحصيل</option>
+        <option value="debt">دفعات جزئية</option><option value="full">دفع كامل</option>{admin && <option value="pending">بانتظار التحصيل</option>}
       </select><IconButton icon={RefreshCw} label="تحديث" disabled={loading||locked} onClick={()=>refresh()}/></>}
     </div>
     {instant?<InstantPickupSection preview onPaymentBusy={setInstantBusy} pickupPoint={point} role={table.role} search={term}/>:<>
@@ -189,7 +190,7 @@ export function PickupWorkspace({ rows, orders, sections, all, toggle, selected,
         {!admin && all && <button className="white" aria-pressed={grouped} disabled={locked} onClick={()=>setGrouped(!grouped)}><List/>{grouped?"قائمة موحدة":"تجميع حسب الطلب"}</button>}
         {board && <button className="white" disabled={locked} onClick={board.toggle}><Columns2/>{board.active?"جدول":"لوحة"}</button>}
         {(groups.length>1 || !groups.length) && action(displayed,"تحصيل المعروض")}
-        {globalCollect && !all && <button disabled={!admin || locked || loading || !globalAmount} onClick={collectLocation}>تحصيل كل الطلبات بالموقع {money(globalAmount)}</button>}
+        {admin && globalCollect && !all && <button disabled={locked || loading || !globalAmount} onClick={collectLocation}>تحصيل كل الطلبات بالموقع {money(globalAmount)}</button>}
       </div>
       {error && <p role="alert">{error}</p>}
       {loading?<p className="ops-empty" role="status">جاري التحميل…</p>:<div className={board?.active?"ops-board":""}>
@@ -207,6 +208,7 @@ export function CollectionsWorkspace({ methods,total,overall,selected,picker,tra
   const [status,setStatus]=useState("all");
   const sum=k=>methods.reduce((n,m)=>n+m.summary[k],0);
   return <>
+    <a className="white" href={previewRoute("#/finance?view=collections",hashSearch())}>إيصالات التحصيل</a>
     <Stats entries={[["إجمالي التحصيل لكل الطلبات",money(overall),Wallet],["إجمالي الطلبية",money(total),Receipt],["محصّل ومستلم",money(sum("pickedCollectedSum")),CheckCircle],["مستلم وغير محصّل",money(sum("pickedNotCollectedSum")),Clock]]}/>
     <div className="ops-line"><button className="mainbtn" onClick={picker}><Package/>{selected?.orderName||"الطلبات"}</button>
       <input type="search" aria-label="بحث باسم الزبون" placeholder="بحث باسم الزبون" value={term} onChange={e=>setTerm(e.target.value)}/>

@@ -92,10 +92,10 @@ export default function FinanceWorkspace({ redesign = false, embedded = false })
             {!redesign && <div className="fw-quick-actions" aria-label="عمليات مالية">{actions.map(({ label, href, icon: Icon }) => <a className="fw-command" key={label} href={href}><Icon size={18} />{label}</a>)}</div>}
             <div className="fw-overview-bottom"><OrderProfitability orders={data.orders} compact /><FinancialTimeline data={data} compact /></div>
           </> : null}
-          {activeTab === "profits" ? <ProfitProfiles openAction={openAction} preview={redesign} data={data} selected={selectedParty} onSelect={setSelectedParty} /> : null}
+          {activeTab === "profits" ? <ProfitProfiles refresh={refresh} openAction={openAction} preview={redesign} data={data} selected={selectedParty} onSelect={setSelectedParty} /> : null}
           {activeTab === "orders" ? <OrderProfitability openAction={redesign ? openAction : null} orders={data.orders} /> : null}
-          {activeTab === "collections" ? <PaymentWorkspace key={activeTab} data={data} mode={activeTab} /> : null}
-          {activeTab === "timeline" ? <FinancialTimeline openAction={redesign ? openAction : null} preview={redesign} data={data} /> : null}
+          {activeTab === "collections" ? <><PaymentWorkspace key={activeTab} data={data} mode={activeTab} /><FinancialTimeline receiptsOnly refresh={refresh} data={data} /></> : null}
+          {activeTab === "timeline" ? <FinancialTimeline refresh={refresh} openAction={redesign ? openAction : null} preview={redesign} data={data} /> : null}
         </div>
       </> : null}
     </Content>

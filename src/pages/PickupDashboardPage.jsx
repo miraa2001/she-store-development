@@ -122,7 +122,7 @@ export default function PickupDashboardPage() {
       </PickupFrame>;
     }
     const safeTab = roleTabs.includes(requestedTab) ? requestedTab : roleTabs[0];
-    return <PickupFrame role={profile.role} title="الاستلام والتحصيل" tabs={roleTabs}
+    return <PickupFrame role={profile.role} title="الاستلام" tabs={roleTabs}
       current={safeTab} change={id=>{
         if (!roleTabs.includes(id) || id === safeTab) return;
         params.set("tab", id);
@@ -190,7 +190,7 @@ export default function PickupDashboardPage() {
               <SheStoreLogo className="she-store-logo-link" imageClassName="she-store-logo-img" />
               <div>
                 <b>لوحة الاستلام</b>
-                <div className="pickup-muted">متابعة الاستلام والتحصيل</div>
+                <div className="pickup-muted">متابعة الاستلام</div>
               </div>
             </div>
           </div>

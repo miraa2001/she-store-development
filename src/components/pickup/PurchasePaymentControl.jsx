@@ -34,7 +34,7 @@ export default function PurchasePaymentControl({ purchase, role, instant = false
   }, [busy, onBusy]);
   const active = state?.purchase || purchase;
   const canPay = canRecordPayment(role);
-  const canConfirmPickup = canConfirmStaffPickup(role);
+  const canConfirmPickup = (role === "reem" || canConfirmStaffPickup(role)) && paidAmount(purchase) === 0;
 
   useEffect(() => { if (!open) setPartialPayment(false); }, [open]);
 
@@ -104,7 +104,7 @@ export default function PurchasePaymentControl({ purchase, role, instant = false
     if (!cancelId || !reason.trim() || busyRef.current) return;
     busyRef.current = true; setBusy(true); setError("");
     try {
-      const result = await paymentRpc(sb, "cancel_purchase_payment", { p_payment_id: cancelId, p_reason: reason.trim() });
+      const result = await paymentRpc(sb, "cancel_purchase_payment", { p_payment_id: cancelId, p_expected: state.payments.find(p=>p.id===cancelId).cash_recognized_amount, p_reason: reason.trim() });
       if (result?.id !== purchase.id) throw new Error("لم يتم تأكيد إلغاء الدفعة.");
       setOpen(false);
       await onSaved?.(result);
@@ -138,7 +138,7 @@ export default function PurchasePaymentControl({ purchase, role, instant = false
       ariaLabel={`استلام ${purchase.customer_name}`} onChange={tickPickup} /> : null}
     <div className="purchase-payment-summary">
       {!preview && <span>المدفوع {formatILS(paidAmount(purchase))} ₪ · المتبقي {formatILS(remainingAmount(purchase))} ₪</span>}
-      {!preview && collectibleAmount(purchase) > 0 ? <small>بانتظار التحصيل {formatILS(collectibleAmount(purchase))} ₪</small> : null}
+      {canPay && !preview && collectibleAmount(purchase) > 0 ? <small>بانتظار التحصيل {formatILS(collectibleAmount(purchase))} ₪</small> : null}
       <div className="purchase-payment-actions">
         {canPay && !purchase.picked_up && remainingAmount(purchase) > 0 ? <label className="purchase-partial-toggle">
           <input type="checkbox" role="switch" aria-label={`دفع جزئي ${purchase.customer_name}`} checked={partialPayment} disabled={busy}
@@ -156,7 +156,7 @@ export default function PurchasePaymentControl({ purchase, role, instant = false
       <section ref={dialogRef} className="purchase-payment-dialog" role="dialog" aria-modal="true" aria-label={`دفعات ${purchase.customer_name}`} dir="rtl" onClick={(event) => event.stopPropagation()}>
         <header><h3>{purchase.customer_name}</h3><button type="button" disabled={busy} title="إغلاق" aria-label="إغلاق الدفعات" onClick={() => setOpen(false)}><X size={20} /></button></header>
         <p>{active.pickup_point}</p>
-        {active.picked_up ? <p>تم تأكيد الاستلام بواسطة: <bdi>{active.picked_up_by_email || "غير معروف"}</bdi></p> : null}
+        {canPay && active.picked_up ? <p>تم تأكيد الاستلام بواسطة: <bdi>{active.picked_up_by_email || "غير معروف"}</bdi></p> : null}
         <dl><div><dt>السعر المتفق عليه</dt><dd>{formatILS(agreedAmount(active))} ₪</dd></div><div><dt>المدفوع</dt><dd>{formatILS(paidAmount(active))} ₪</dd></div><div><dt>المتبقي</dt><dd>{formatILS(remainingAmount(active))} ₪</dd></div></dl>
         {error ? <div className="purchase-payment-error" role="alert">{error}</div> : null}
         {loading ? <p role="status">جاري التحميل...</p> : null}
@@ -165,19 +165,19 @@ export default function PurchasePaymentControl({ purchase, role, instant = false
             onChange={(event) => { setAmount(event.target.value); requestRef.current = crypto.randomUUID(); }} /></label>
           <button className="payment-primary" type="submit" disabled={busy}>{busy ? "جاري الحفظ..." : active.picked_up ? "حفظ الدفعة" : "تأكيد الاستلام والدفعة"}</button>
         </form> : null}
-        {state && canConfirmPickup && !active.picked_up ? <button className="payment-primary" type="button" disabled={busy} onClick={saveStaffPickup}>
+        {state && canConfirmStaffPickup(role) && canConfirmPickup && !paidAmount(active) && !active.picked_up ? <button className="payment-primary" type="button" disabled={busy} onClick={saveStaffPickup}>
           {busy ? "جاري الحفظ..." : `تأكيد الاستلام واستلام كامل المبلغ (${formatILS(remainingAmount(active))} ₪)`}
         </button> : null}
         <h4>سجل الدفعات</h4>
         <div className="purchase-payment-history">{state?.payments.map((entry) => <div key={entry.id} className={`purchase-payment-entry${entry.cancelled_at ? " cancelled" : ""}`}>
           <div><strong>{formatILS(entry.amount)} ₪</strong><small>{formatDateTime(entry.created_at)}</small></div>
-          <span>{entry.cancelled_at ? "ملغاة" : entry.remitted_at ? "في مصاري البيت" : "بانتظار التحصيل"}{entry.legacy ? " · رصيد سابق" : ""}</span>
-          {entry.remitted_at ? <small>التحصيل: {formatDateTime(entry.remitted_at)}</small> : null}
+          <span>{entry.cancelled_at ? "ملغاة" : !canPay ? "مسجّلة" : entry.remitted_at ? "في مصاري البيت" : "بانتظار التحصيل"}{entry.legacy ? " · رصيد سابق" : ""}</span>
+          {canPay && entry.remitted_at ? <small>التحصيل: {formatDateTime(entry.remitted_at)}</small> : null}
           {entry.cancelled_at ? <small>{entry.cancellation_reason} · {formatDateTime(entry.cancelled_at)}</small> : null}
           {role === "rahaf" && !entry.cancelled_at ? <button type="button" disabled={busy} onClick={() => { setCancelId(entry.id); setReason(""); }}>إلغاء الدفعة</button> : null}
         </div>)}</div>
         {state && !state.payments.length ? <p>لا توجد دفعات</p> : null}
-        {cancelId ? <div className="purchase-payment-cancel"><label>سبب الإلغاء<input maxLength={500} value={reason} disabled={busy} onChange={(e) => setReason(e.target.value)} /></label>
+        {cancelId ? <div className="purchase-payment-cancel">{state.payments.filter(p=>p.id===cancelId).map(p=><p key={p.id}>إلغاء {formatILS(p.amount)} ₪ · مصاري البيت <bdi>{formatILS(-Number(p.cash_recognized_amount))} ₪</bdi></p>)}<label>سبب الإلغاء<input maxLength={500} value={reason} disabled={busy} onChange={(e) => setReason(e.target.value)} /></label>
           <button type="button" disabled={busy || !reason.trim()} onClick={cancelPayment}>تأكيد إلغاء الدفعة</button><button type="button" disabled={busy} onClick={() => setCancelId("")}>تراجع</button></div> : null}
       </section>
     </div>, document.body) : null}
@@ -189,11 +189,11 @@ export function PickupReceiptLog({ purchase, showLabel = true }) {
 }
 
 export function OutstandingPaymentsSection({ rows, role, instant = false, onSaved }) {
-  const pending = rows.filter((row) => row.picked_up && (remainingAmount(row) > 0 || collectibleAmount(row) > 0));
+  const pending = rows.filter((row) => row.picked_up && (remainingAmount(row) > 0 || (role==="rahaf" && collectibleAmount(row) > 0)));
   if (!pending.length) return null;
   return <section className="outstanding-payments" dir="rtl"><h3>متبقي عليه مبلغ</h3>
     {pending.map((purchase) => <div className="outstanding-payment-row" key={purchase.id}><strong>{purchase.customer_name}</strong>
       <PurchasePaymentControl compact purchase={purchase} role={role} instant={instant} onSaved={onSaved} />
-      <PickupReceiptLog purchase={purchase} /></div>)}
+      {role==="rahaf" && <PickupReceiptLog purchase={purchase} />}</div>)}
   </section>;
 }

@@ -42,8 +42,8 @@ export default function PickupTable({ onPaying, paying: siblingBusy, rows, role,
     return () => onPaying(false);
   }, [paying, onPaying]);
   return <div className="ops-scroll"><table><thead><tr>
-    <th>الزبون</th><th>المتفق عليه</th><th>الاستلام والدفع</th><th>المدفوع</th><th>المتبقي</th><th>التحصيل</th>
-    {dates && <th>التاريخ</th>}{admin && <th>الإجراءات</th>}<th>مؤكد عبر</th>
+    <th>الزبون</th><th>المتفق عليه</th><th>الاستلام والدفع</th><th>المدفوع</th><th>المتبقي</th>{admin && <th>التحصيل</th>}
+    {dates && <th>التاريخ</th>}{admin && <th>الإجراءات</th>}{admin && <th>مؤكد عبر</th>}
   </tr></thead><tbody>{rows.map(r => {
     const editing = editor?.id === r.id;
     const locked = busy || paying || siblingBusy;
@@ -59,12 +59,12 @@ export default function PickupTable({ onPaying, paying: siblingBusy, rows, role,
         <small className="ops-tag" data-state={!r.picked_up?"wait":remainingAmount(r)>0?"due":"paid"}>{!r.picked_up?"غير مستلم":remainingAmount(r)>0?"دفعة جزئية":"تم الاستلام"}</small></td>
       <td data-label="المدفوع">{money(paidAmount(r))}</td>
       <td data-label="المتبقي" className={remainingAmount(r)>0?"ops-debt":""}>{money(remainingAmount(r))}</td>
-      <td data-label="التحصيل">{admin && <input type="checkbox" aria-label={"تحصيل "+r.customer_name} checked={!!r.collected} disabled={locked || !eligible(r)} onChange={()=>collect([r])}/>}
-        {r.collected?"محصّل":collectibleAmount(r)>0?<span className="ops-await">بانتظار التحصيل {money(collectibleAmount(r))}</span>:"—"}</td>
+      {admin && <td data-label="التحصيل">{admin && <input type="checkbox" aria-label={"تحصيل "+r.customer_name} checked={!!r.collected} disabled={locked || !eligible(r)} onChange={()=>collect([r])}/>}
+        {r.collected?"محصّل":collectibleAmount(r)>0?<span className="ops-await">بانتظار التحصيل {money(collectibleAmount(r))}</span>:"—"}</td>}
       {dates && <td data-label="التاريخ"><bdi>{formatDateTime(r.picked_up_at || (instant ? r.created_at : null))}</bdi></td>}
       {admin && <td data-label="الإجراءات"><button disabled={locked || r.collected || paidAmount(r)>0} onClick={()=>transfer(r)}><ArrowRightLeft/>نقل</button>
         {instant && <IconButton icon={Trash2} label={"حذف "+r.customer_name} disabled={locked || r.picked_up || r.collected} onClick={()=>remove(r)}/>}</td>}
-      <td data-label="مؤكد عبر">{r.picked_up?<PickupReceiptLog purchase={r} showLabel={false}/>:"—"}</td>
+      {admin && <td data-label="مؤكد عبر">{r.picked_up?<PickupReceiptLog purchase={r} showLabel={false}/>:"—"}</td>}
     </tr>
   })}</tbody></table>{!rows.length && <p className="ops-empty">لا توجد مشتريات</p>}</div>
 }

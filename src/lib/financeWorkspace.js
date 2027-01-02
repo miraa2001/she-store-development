@@ -15,7 +15,7 @@ export async function readFinanceTable(client, table, columns = "*", key = "id")
 
 // Deliberately read-only until the live-schema and balance reconciliation gate passes.
 export async function fetchFinanceWorkspace(client = sb) {
-  const [orders, purchases, instant, cash, accruals, payouts, payments, balanceResult, cashResult] = await Promise.all([
+  const [orders, purchases, instant, cash, accruals, payouts, payments, events, balanceResult, cashResult] = await Promise.all([
     readFinanceTable(client, "orders"),
     readFinanceTable(client, "purchases", "id,order_id,customer_name,price,paid_price,pickup_point,picked_up,picked_up_at,collected,received_amount,remitted_amount"),
     readFinanceTable(client, "instant_pickups"),
@@ -23,6 +23,7 @@ export async function fetchFinanceWorkspace(client = sb) {
     readFinanceTable(client, "order_profit_accruals", "*", "order_id"),
     readFinanceTable(client, "profit_payouts"),
     readFinanceTable(client, "purchase_payments"),
+    readFinanceTable(client,"finance_events"),
     client.rpc("get_profit_balances"),
     client.rpc("get_home_cash_summary")
   ]);
@@ -39,7 +40,7 @@ export async function fetchFinanceWorkspace(client = sb) {
     cents(row[`${party}_profit`]); cents(row[`${party}_deduction`]);
   }
   const positions = buildPaymentPositions(purchases, instant, orders);
-  return { orders: buildOrderProfitability(orders, purchases, accruals), positions,
+  return { events, orders: buildOrderProfitability(orders, purchases, accruals), positions,
     timeline: buildCashTimeline(cash).map(row => {
       if (row.kind !== "profit_payout") return row;
       const payout = payouts.find(item => item.cash_transaction_id === row.id);

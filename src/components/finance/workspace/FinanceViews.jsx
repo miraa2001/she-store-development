@@ -1,4 +1,5 @@
 import { previewRoute, hashSearch } from "../../../lib/previewRoute";
+import {FinancialAction,Receipt} from "./FinancialEvent";
 import { Shares } from "./FinanceActions";
 import { getOrderProfitFields } from "../../../lib/orders";
 import { useState } from "react";
@@ -14,7 +15,7 @@ const Empty = ({ children = "لا توجد سجلات" }) => <p className="fw-em
 const partyName = (value) => PROFIT_PARTIES.find((party) => party.value === value)?.label || value;
 const kinds = { tracking_started: "بدء التتبع", receipt: "تحصيل", receipt_adjustment: "تعديل تحصيل", expense: "مصروف", expense_reversal: "عكس مصروف", profit_payout: "حركة أرباح" };
 
-export function ProfitProfiles({ openAction, data, selected, onSelect, preview = false }) {
+export function ProfitProfiles({ refresh, openAction, data, selected, onSelect, preview = false }) {
   const balance = data.balances.find((row) => row.party === selected);
   const payouts = data.payouts.filter((row) => row.party === selected).sort((a, b) => b.created_at.localeCompare(a.created_at));
   const deductions = selected ? moneySum(data.accruals, `${selected}_deduction`) : 0;
@@ -32,7 +33,7 @@ export function ProfitProfiles({ openAction, data, selected, onSelect, preview =
       <div className="fw-section-heading"><h2>الملف المالي · {partyName(selected)}</h2><a className="fw-command" href={previewRoute("#/finance?tab=profits",hashSearch())} onClick={e=>{if(preview){e.preventDefault();openAction("payout",{party:selected});}}}><Banknote size={17} />تسليم أرباح</a></div>
       <dl className="fw-profile-stats"><div><dt>الأرباح قبل المخصومات</dt><dd><Money value={(Math.round(Number(balance.earned) * 100) + Math.round(deductions * 100)) / 100} /></dd></div><div><dt>المخصومات</dt><dd><Money value={deductions} /></dd></div><div><dt>تم تسليمه</dt><dd><Money value={balance.paid} /></dd></div><div><dt>المتبقي</dt><dd><Money value={balance.balance} /></dd></div></dl>
       <h3>استحقاقات الطلبيات</h3><div className="fw-table-scroll"><table><thead><tr><th>الطلبية</th><th>الحصة بعد المخصومات</th><th>المخصومات</th></tr></thead><tbody>{data.accruals.map((row) => <tr key={row.order_id}><th scope="row">{row.order_name}</th><td><Money value={row[`${selected}_profit`]} /></td><td><Money value={row[`${selected}_deduction`]} /></td></tr>)}</tbody></table></div>
-      <h3>سجل التسليم</h3><div className="fw-table-scroll"><table><thead><tr><th>التاريخ</th><th>المستلم</th><th>المبلغ</th><th>من مصاري البيت</th><th>ملاحظة</th></tr></thead><tbody>{payouts.map((row) => <tr key={row.id}><td>{formatDateTime(row.created_at)}</td><th scope="row">{HOME_PROFIT_RECIPIENTS.find((person) => person.value === row.home_recipient)?.label || partyName(row.party)}</th><td><Money value={row.amount} /></td><td>{row.deduct_home_cash ? "نعم" : "لا"}</td><td>{row.note || "غير مسجّلة"}</td></tr>)}</tbody></table>{!payouts.length ? <Empty /> : null}</div>
+      <h3>سجل التسليم</h3><div className="fw-table-scroll"><table><thead><tr><th>التاريخ</th><th>المستلم</th><th>المبلغ</th><th>من مصاري البيت</th><th>ملاحظة</th><th>التراجع</th></tr></thead><tbody>{payouts.map((row) => <tr key={row.id}><td>{formatDateTime(row.created_at)}</td><th scope="row">{HOME_PROFIT_RECIPIENTS.find((person) => person.value === row.home_recipient)?.label || partyName(row.party)}</th><td><Money value={row.amount} /></td><td>{row.deduct_home_cash ? "نعم" : "لا"}</td><td>{row.note || "غير مسجّلة"}</td><td>{data.events?.some(e=>e.kind==="payout"&&e.target_id===row.id)?"تم العكس":refresh&&<FinancialAction kind="payout" refresh={refresh} id={row.id} amount={row.deduct_home_cash?Number(row.amount):0} entitlement={Number(row.amount)}/>}</td></tr>)}</tbody></table>{!payouts.length ? <Empty /> : null}</div>
     </section> : null}
   </>;
 }
@@ -82,18 +83,29 @@ export function PaymentWorkspace({ data, mode }) {
   </section>;
 }
 
-export function FinancialTimeline({ openAction, data, compact = false, preview = false }) {
+export function FinancialTimeline({ refresh, receiptsOnly=false, openAction, data, compact = false, preview = false }) {
   const [kind, setKind] = useState("");
   const [term, setTerm] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const rows = data.timeline.filter((row) => (!kind || row.kind === kind) && transactionInRange(row, from, to)
+  const [past,setPast]=useState(false);
+  const events=data.events || [];
+  const activation=events.find(e=>e.kind==="activation");
+  const inPeriod=row=>!activation || (Date.parse(row.created_at)<Date.parse(activation.created_at))===past;
+  const receipts=events.filter(e=>e.kind==="collection");
+  const links=new Set(receipts.flatMap(e=>e.details.map(l=>l.cash).filter(Boolean)));
+  const combined=[...data.timeline.filter(r=>!links.has(r.id)),...receipts.map(e=>({...e,kind:"receipt",batch:true,note:e.details.map(l=>[l.customer,l.order_name,l.location].join(" ")).join(" ")}))];
+  const rows = combined.sort((a,b)=>b.created_at.localeCompare(a.created_at)).filter((row) => inPeriod(row) && (!receiptsOnly||row.batch) && (!kind || row.kind === kind) && transactionInRange(row, from, to)
     && (!term || [row.customer_name, row.order_name, row.note, row.actor_email, kinds[row.kind]].some(value=>value?.includes(term.trim()))));
   const visible = compact ? rows.slice(0, preview ? 3 : 4) : rows;
   let previousDate = "";
-  return <section className="fw-section"><div className="fw-section-heading"><h2>{compact ? "آخر الحركات" : "السجل المالي · السجل السابق"}</h2>{compact ? <a href={previewRoute("#/finance?view=timeline",hashSearch())}>كل الحركات<ChevronLeft size={16} /></a> : null}</div>
+  return <section className="fw-section"><div className="fw-section-heading"><h2>{compact ? "آخر الحركات" : receiptsOnly?"إيصالات التحصيل":past?"السجل السابق":"السجل المالي"}</h2>{compact ? <a href={previewRoute("#/finance?view=timeline",hashSearch())}>كل الحركات<ChevronLeft size={16} /></a> : null}</div>
+    {!compact && <div className="fa-tools">{activation?<button className="fw-command" onClick={()=>setPast(!past)}>{past?"السجل المالي":"السجل السابق"}</button>:!receiptsOnly&&refresh&&<FinancialAction kind="activation" refresh={refresh}/>}</div>}
+    {!compact && !receiptsOnly && events.filter(e=>e.target_id&&inPeriod(e)).map(e=><details key={e.id}><summary>{e.reason} · {formatDateTime(e.created_at)} · <Money value={e.amount} signed/></summary>
+      <p>{e.actor_email} · قبل {e.cash_before} ₪ · بعد {e.cash_after} ₪ · {e.target_id}</p></details>)}
     {!compact ? <div className="fw-filters">{preview && <label>بحث في السجل<input type="search" placeholder="زبون أو طلبية أو ملاحظة" value={term} onChange={e=>setTerm(e.target.value)}/></label>}<label>نوع العملية<select value={kind} onChange={(event) => setKind(event.target.value)}><option value="">الكل</option>{Object.entries(kinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label>من<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label><label>إلى<input type="date" value={to} min={from} onChange={(event) => setTo(event.target.value)} /></label></div> : null}
     <div className="fw-timeline">{visible.map((row) => {
+      if(row.batch)return <Receipt key={row.id} event={row} events={events} refresh={refresh}/>;
       const date = formatDMY(row.created_at);
       const heading = previousDate !== date;
       previousDate = date;
@@ -103,8 +115,8 @@ export function FinancialTimeline({ openAction, data, compact = false, preview =
         <span className={`fw-event-icon ${amount > 0 ? "fw-positive" : amount < 0 ? "fw-negative" : ""}`}>{amount > 0 ? <ArrowDownLeft size={18} /> : <ArrowUpLeft size={18} />}</span><span className="fw-event-description"><strong>{kinds[row.kind] || row.kind}</strong>{preview && <time>{formatDateTime(row.created_at)}</time>}<small>{row.customer_name || row.order_name || row.note || "حركة مالية"}</small></span><span className={amount > 0 ? "fw-positive" : ""}><Money value={amount} signed /></span>{preview && <ChevronLeft size={16} className="m5-chevron"/>}</summary>
         <div className="fw-event-detail">{!preview && <time>{formatDateTime(row.created_at)}</time>}<dl className="fw-profile-stats"><div><dt>المبلغ قبل العملية</dt><dd><Money value={row.before} /></dd></div><div><dt>العملية</dt><dd className={amount > 0 ? "fw-positive" : "fw-negative"}><Money value={amount} signed /></dd></div><div><dt>المبلغ بعد العملية</dt><dd><Money value={row.after} /></dd></div></dl><p>{row.note || "لا توجد ملاحظة"}</p>
         <dl className="fw-breakdown"><div><dt>الزبون</dt><dd>{row.customer_name || "غير مسجّل"}</dd></div><div><dt>الطلبية</dt><dd>{row.order_name || "غير مسجّلة"}</dd></div><div><dt>المصدر</dt><dd>{({home:"البيت",maryamti:"مريمتي / طولكرم غير",nablus:"نابلس",delivery:"توصيل"})[row.source] || row.source || "غير مسجّل"}</dd></div><div><dt>مرجع العملية</dt><dd className="fw-reference">{row.id}</dd></div></dl>
-        {openAction && row.kind==="expense" && !row.is_voided && !data.timeline.some(item=>item.reverses_id===row.id) &&
-          <div className="fa-tools"><button onClick={()=>openAction("reverse",{entry:row})}>إلغاء المصروف</button></div>}
+        {refresh && !row.order_id && row.kind==="expense" && !row.is_voided && !data.timeline.some(item=>item.reverses_id===row.id) &&
+          <div className="fa-tools">{["expense","correction"].map(k=><FinancialAction key={k} kind={k} amount={-amount} id={row.id} refresh={refresh}/>)}</div>}
         {related.map((payment) => <p key={payment.id}>دفعة <Money value={payment.amount} /> · {formatDateTime(payment.created_at)}{payment.cancelled_at ? " · ملغاة" : ""}</p>)}</div>
       </details></div>;
     })}{!visible.length ? <Empty /> : null}</div>

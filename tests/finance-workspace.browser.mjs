@@ -11,6 +11,7 @@ const base = process.env.FINANCE_BASE || "http://127.0.0.1:5185";
 const mode = process.env.FINANCE_PREVIEW || "workspace";
 const url = base + "/#/finance?" + mode + "=1";
 const fixtures = {
+  finance_events: [],
   orders: [{ id: "o1", order_name: "rahafshein36@outlook.com", order_date: "2026-11-27", created_at: "2026-12-17T12:00:00Z", home_profit_percent: 35, rahaf_profit_percent: 30, mira_profit_percent: 35, home_profit_deduction: 13, rahaf_profit_deduction: 0, mira_profit_deduction: 223, spent_amount: 250, postal_fee: 15, misc_deduction: 3, marketing_fee: 2, shein_type: "normal", order_type: "shein" }],
   purchases: [
     { id: "p1", order_id: "o1", customer_name: "تالا موسى", price: 500, paid_price: 450, received_amount: 150, remitted_amount: 100, pickup_point: "من البيت", picked_up: true, picked_up_at: "2026-12-17T09:00:00Z", collected: false },

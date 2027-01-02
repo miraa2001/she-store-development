@@ -82,13 +82,15 @@ export default function HomeCashPanel({ lock, action, onDone } = {}) {
 
   async function cancelExpense(entry) {
     if (cancellingId || saving || loading) return;
+    const reason=window.prompt("سبب التراجع")?.trim();
+    if(!reason)return;
     if (!await (action ? confirmAction : window.confirm)(`إلغاء هذا المصروف وإعادة ${formatILS(-Number(entry.amount))} ₪ إلى مصاري البيت؟`)) return;
     setCancellingId(entry.id);
     lock?.(true);
     setFormError("");
     setMessage("");
     try {
-      await cancelHomeCashExpense(entry.id);
+      await cancelHomeCashExpense(entry.id,reason,-Number(entry.amount));
       if (action) return onDone("تم إلغاء المصروف");
       setMessage("تم إلغاء المصروف");
       reload();

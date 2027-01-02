@@ -37,11 +37,11 @@ const PICKUP_SIDEBAR_LINKS_BY_ROLE = {
   ],
   reem: [
     { label: "الطلبيات", href: "#/orders" },
-    { label: "الاستلام والتحصيل", href: "#/pickup-dashboard" }
+    { label: "الاستلام", href: "#/pickup-dashboard" }
   ],
   rawand: [
     { label: "الطلبيات", href: "#/orders" },
-    { label: "الاستلام والتحصيل", href: "#/pickup-dashboard" }
+    { label: "الاستلام", href: "#/pickup-dashboard" }
   ]
 };
 

@@ -124,7 +124,7 @@ export default function InstantPickupSection({ preview = false, onPaymentBusy, p
           <div className="instant-pickup-section-head">
             <h3>{group.label} <small>{group.rows.length}</small></h3>
             <div className="instant-pickup-tools">
-              {namedSection ? <div className="instant-pickup-modes" role="group" aria-label="حالة التحصيل">
+              {isRahaf && namedSection ? <div className="instant-pickup-modes" role="group" aria-label="حالة التحصيل">
                 <button type="button" aria-pressed={!showCollected} onClick={() => setShowCollected(false)} disabled={paymentBusy || !!busy}>بانتظار التحصيل</button>
                 <button type="button" aria-pressed={showCollected} onClick={() => setShowCollected(true)} disabled={paymentBusy || !!busy}>محصّل</button>
               </div> : null}
@@ -141,7 +141,7 @@ export default function InstantPickupSection({ preview = false, onPaymentBusy, p
           <OutstandingPaymentsSection rows={group.rows} role={role} instant onSaved={() => setRevision((value) => value + 1)} />
           <div className="instant-pickup-scroll" tabIndex={0} role="region" aria-label={group.label}>
             <table className={`instant-pickup-table ${isRahaf ? "has-actions" : ""}`}>
-              <thead><tr><th>الزبون</th><th>السعر (₪)</th><th>الاستلام</th><th>التاريخ</th>{isRahaf ? <th>الإجراءات</th> : null}<th className="pickup-receipt-log-cell">مؤكد عبر</th></tr></thead>
+              <thead><tr><th>الزبون</th><th>السعر (₪)</th><th>الاستلام</th><th>التاريخ</th>{isRahaf ? <th>الإجراءات</th> : null}{isRahaf && <th className="pickup-receipt-log-cell">مؤكد عبر</th>}</tr></thead>
               <tbody>{group.rows.map((row) => <tr key={row.id} data-instant-pickup-id={row.id}>
                 <td>{row.customer_name}</td><td className="instant-pickup-money">{formatILS(row.price)}</td>
                 <td><div className="instant-pickup-received"><PurchasePaymentControl purchase={row} role={role} instant onSaved={() => setRevision((value) => value + 1)} />
@@ -152,7 +152,7 @@ export default function InstantPickupSection({ preview = false, onPaymentBusy, p
                   <button type="button" className="instant-pickup-icon-btn" title="تحصيل" aria-label={`تحصيل ${row.customer_name}`} disabled={!canCollectPayment(row) || !!busy || loading} onClick={() => collect([row])}><Banknote size={18} /></button>
                   <button type="button" className="instant-pickup-icon-btn" title="نقل المشترى" aria-label={`نقل ${row.customer_name}`} disabled={paidAmount(row) > 0 || row.collected || !!busy || loading} onClick={() => setTransfer(row)}><ArrowRightLeft size={18} /></button>
                 </div></td> : null}
-                <td className="pickup-receipt-log-cell"><PickupReceiptLog purchase={row} showLabel={false} /></td>
+                {isRahaf && <td className="pickup-receipt-log-cell"><PickupReceiptLog purchase={row} showLabel={false} /></td>}
               </tr>)}
               {!group.rows.length ? <tr><td colSpan={isRahaf ? 6 : 5}>{loading ? "جاري التحميل..." : "لا توجد مشتريات"}</td></tr> : null}</tbody>
             </table>
