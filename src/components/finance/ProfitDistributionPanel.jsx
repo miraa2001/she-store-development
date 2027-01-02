@@ -97,7 +97,9 @@ export default function ProfitDistributionPanel({ orders = [], lock, action, onD
           <div className="fa-impact">من الاستحقاق المسجّل <b dir="ltr">−{form.amount || 0} ₪</b></div>
           <div className="fa-impact">مصاري البيت <b>{form.deductHomeCash === "yes" ? <bdi dir="ltr">−{form.amount || 0} ₪</bdi> : form.deductHomeCash === "no" ? "بدون تغيير" : "لم يُحدّد"}</b></div>
         </>}
-        <div className="profit-payout-submit"><span className="finance-muted">الرصيد المتاح: {formatILS(selectedBalance?.balance)} ₪</span>
+        <div className="profit-payout-submit"><span className="finance-muted">رصيد الأرباح: <bdi dir="ltr">{formatILS(selectedBalance?.balance)} ₪</bdi>
+          {selectedBalance && Number(form.amount) > 0 && <> · بعد التسليم: <bdi dir="ltr">{formatILS((Math.round(Number(selectedBalance.balance) * 100) - Math.round(Number(form.amount) * 100)) / 100)} ₪</bdi></>}
+        </span>
           <button type="submit" className="finance-btn primary" disabled={saving || loading || !form.amount || !form.deductHomeCash || (form.party === "home" && !form.homeRecipient)}>{saving ? <LoaderCircle size={18} className="finance-ledger-spinner" /> : <Check size={18} />}{request.current ? "إعادة المحاولة" : "تم التسليم"}</button>
         </div>
         {message ? <div className="finance-ledger-message" role="status">{message}</div> : null}
