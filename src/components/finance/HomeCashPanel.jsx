@@ -11,6 +11,7 @@ import SessionLoader from "../common/SessionLoader";
 
 const EMPTY_EXPENSE = { category: "bags", amount: "", note: "" };
 const ACTION_LABELS = {
+  family_loan:"دين عائلي", family_return:"تسديد دين", family_reverse:"عكس حركة دين",
   tracking_started: "بدء التتبع", receipt: "دخل", receipt_adjustment: "تعديل دخل",
   expense: "مصروف / إيداع", expense_reversal: "إلغاء مصروف / إيداع", profit_payout: "تسليم أرباح"
 };

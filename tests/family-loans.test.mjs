@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {paymentDatabase,id,sqlFile} from "./helpers/payment-database.mjs";
+
+test("family cash: partial and full returns, retries, safeguards and reversal",async t=>{
+ const {db,identity}=await paymentDatabase();
+ t.after(()=>db.close());
+ await db.exec("create function public.finance_rahaf() returns boolean language sql as 'select public.is_admin()'");
+ await db.exec(await sqlFile("20270102020000_family_loans.sql"));
+ await db.exec("insert into home_cash_transactions(kind,amount) values('receipt',500)");
+ const balance=async()=>Number((await db.query("select sum(amount) n from home_cash_transactions")).rows[0].n);
+ const start=await balance();
+ const post=(n,kind,amount,target,note="")=>db.query("select family_cash($1,$2,$3,'brother',$4,$5)",[id(n),"family_"+kind,target?id(target):null,amount,note]);
+ await identity(2);
+ await assert.rejects(post(701,"loan",400));
+ await identity(1);
+ await assert.rejects(post(701,"loan",start+1));
+ await post(701,"loan",400);
+ await post(701,"loan",400);
+ assert.equal(await balance(),start-400);
+ await post(702,"return",150,701);
+ assert.equal(await balance(),start-250);
+ await assert.rejects(post(703,"return",251,701));
+ await assert.rejects(post(704,"reverse",400,701,"test"));
+ await post(703,"return",250,701);
+ assert.equal(await balance(),start);
+ await assert.rejects(post(705,"reverse",250,703));
+ await post(705,"reverse",250,703,"test");
+ await assert.rejects(post(706,"reverse",250,703,"test"));
+ await post(707,"reverse",150,702,"test");
+ await post(708,"reverse",400,701,"test");
+ assert.equal(await balance(),start);
+});

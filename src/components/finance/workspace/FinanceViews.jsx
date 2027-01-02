@@ -13,7 +13,7 @@ const formatter = new Intl.NumberFormat("en", { minimumFractionDigits: 2, maximu
 export const Money = ({ value, signed = false }) => <span className={`fw-money ${Number(value) < 0 ? "fw-negative" : ""}`} dir="ltr">{signed && Number(value) > 0 ? "+" : ""}{formatter.format(Number(value))}<small> ₪</small></span>;
 const Empty = ({ children = "لا توجد سجلات" }) => <p className="fw-empty">{children}</p>;
 const partyName = (value) => PROFIT_PARTIES.find((party) => party.value === value)?.label || value;
-const kinds = { tracking_started: "بدء التتبع", receipt: "تحصيل", receipt_adjustment: "تعديل تحصيل", expense: "مصروف", expense_reversal: "عكس مصروف", profit_payout: "حركة أرباح" };
+const kinds = { tracking_started: "بدء التتبع", receipt: "تحصيل", receipt_adjustment: "تعديل تحصيل", expense: "مصروف", expense_reversal: "عكس مصروف", profit_payout: "حركة أرباح", family_loan:"دين عائلي", family_return:"تسديد دين", family_reverse:"عكس حركة دين" };
 
 export function ProfitProfiles({ refresh, openAction, data, selected, onSelect, preview = false }) {
   const balance = data.balances.find((row) => row.party === selected);

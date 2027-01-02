@@ -15,11 +15,13 @@ import { PickupFrame } from "../../redesign/PickupWorkspace";
 import FinanceOverview from "./FinanceOverview";
 import "./finance-preview.css";
 
+import FamilyLoans from "./FamilyLoans";
 const TABS = [
   { id: "overview", label: "نظرة عامة", icon: LayoutDashboard },
   { id: "profits", label: "الأرباح", icon: Coins },
   { id: "orders", label: "الطلبات", icon: ReceiptText },
   { id: "collections", label: "التحصيل", icon: HandCoins },
+  { id: "family", label: "ديون العائلة", icon: Wallet },
   { id: "timeline", label: "السجل المالي", icon: ArrowLeftRight },
 ];
 const ACTIONS = [
@@ -93,6 +95,7 @@ export default function FinanceWorkspace({ redesign = false, embedded = false })
             {!redesign && <div className="fw-quick-actions" aria-label="عمليات مالية">{actions.map(({ label, href, icon: Icon }) => <a className="fw-command" key={label} href={href}><Icon size={18} />{label}</a>)}</div>}
             <div className="fw-overview-bottom"><OrderProfitability orders={data.orders} compact /><FinancialTimeline data={data} compact /></div>
           </> : null}
+          {activeTab === "family" && <FamilyLoans data={data} refresh={refresh}/>}
           {activeTab === "profits" ? <ProfitProfiles refresh={refresh} openAction={openAction} preview={redesign} data={data} selected={selectedParty} onSelect={setSelectedParty} /> : null}
           {activeTab === "orders" ? <OrderProfitability openAction={redesign ? openAction : null} orders={data.orders} /> : null}
           {activeTab === "collections" ? <><PaymentWorkspace key={activeTab} data={data} mode={activeTab} /><FinancialTimeline receiptsOnly refresh={refresh} data={data} /></> : null}

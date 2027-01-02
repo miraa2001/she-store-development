@@ -40,6 +40,7 @@ select jsonb_build_object(
  'ledger', (select jsonb_build_object('balance',sum(amount),'opening_entries',count(*) filter(where kind='tracking_started'),
  'receipts',sum(amount) filter(where kind in ('receipt','receipt_adjustment')),
  'expenses',sum(amount) filter(where kind in ('expense','expense_reversal')),
+ 'family_cash_net',coalesce(sum(amount) filter(where kind in ('family_loan','family_return','family_reverse')),0),
  'payouts',sum(amount) filter(where kind='profit_payout')) from public.home_cash_transactions),
  'application_balance_if_authorized',case when public.finance_rahaf() then public.get_home_cash_summary()->'balance' end,
  'recorded_entitlements',(select jsonb_agg(jsonb_build_object('party',party,'earned',earned,'paid',paid,'balance',balance,
