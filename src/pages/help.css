@@ -1,0 +1,32 @@
+.hc{min-height:100dvh;background:#f8f7fa;color:#302339;font:14px/1.9 SheAlexandria,sans-serif}
+.hc header{background:white;border-bottom:1px solid #e9e1eb}
+.hc main,.hc nav{width:min(1060px,93%);margin:auto;padding:14px 0}
+.hc nav,.hc a,.hc label{display:flex;gap:10px;align-items:center}
+.hc nav{flex-wrap:wrap;font-size:13px}
+.hc nav i{height:20px;border-inline-start:1px solid #ded4e1}
+.hc svg{width:19px;height:19px;flex:none}
+.hc button,.hc input{font:inherit;color:inherit;background:none;border:none}
+.hc a,.hc button,.hc summary{color:#552248;cursor:pointer;text-decoration:none}
+.hc :focus-visible,.hc label:focus-within{outline:3px solid #996093;outline-offset:2px}
+.hc section,.hc article{background:#f1e9f2;padding:26px;border-radius:8px}
+.hc h1{font-size:23px;margin:0 0 16px;color:#47163e}
+.hc h2{margin:20px 0 10px;font-size:16px}
+.hc label,.hc-item,.hc .hc-grid button,.hc details,.hc article{border:1px solid #e6dfe9;background:white;border-radius:8px;padding:13px 16px}
+.hc label{max-width:660px;color:#744669;box-shadow:0 3px 10px #43203908}
+.hc label input{flex:1;min-width:0;outline:none;padding:0}
+.hc .hc-grid,.hc-suggest{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.hc-suggest{grid-template-columns:repeat(3,1fr)}
+.hc .hc-grid button{display:grid;gap:5px;text-align:start}
+.hc-grid svg{background:#f6edf5;padding:8px;width:37px;height:37px;border-radius:8px;box-sizing:border-box}
+.hc-grid button:nth-child(3n+2) svg{background:#def5ed;color:#116952}
+.hc-grid button:nth-child(3n) svg{background:#eaf0ff;color:#315aa5}
+.hc small{display:block;color:#675c72}
+.hc-item,.hc details{margin-bottom:5px}
+.hc-item svg:last-child{margin-inline-start:auto}
+.hc .hc-grid button:hover,.hc-item:hover,.hc details[open]{border-color:#a57599;box-shadow:0 3px 12px #43203910}
+.hc ol{padding-inline-start:24px;max-width:72ch}
+.hc li{margin-bottom:12px;padding-inline-start:6px}
+.hc li::marker{color:#723665;font-weight:bold}
+.hc .hc-action{background:#58204d;color:white;padding:9px 14px;border-radius:7px;width:fit-content}
+.hc mark{background:#ffecaf}
+@media(max-width:780px){.hc .hc-grid{grid-template-columns:1fr 1fr}.hc-suggest{grid-template-columns:1fr;gap:0}.hc h1{font-size:18px}.hc section,.hc .hc-grid button{padding:14px}.hc nav{gap:6px;font-size:12px}.hc{font-size:13px}}

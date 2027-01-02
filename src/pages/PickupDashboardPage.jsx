@@ -185,6 +185,7 @@ export default function PickupDashboardPage() {
 
       <div className="pickup-wrap">
         <header className="pickup-command-header" role="banner">
+      <HelpLink role={profile.role} />
           <div className="pickup-command-main">
             <div className="pickup-brand">
               <SheStoreLogo className="she-store-logo-link" imageClassName="she-store-logo-img" />
@@ -259,3 +260,4 @@ export default function PickupDashboardPage() {
     </div>
   );
 }
+import HelpLink from "../components/common/HelpLink";

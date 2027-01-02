@@ -13,7 +13,7 @@ export function IconButton({ label, icon: Icon, ...props }) {
   return <button type="button" title={label} aria-label={label} className="square" {...props}><Icon /></button>;
 }
 
-export function Panel({ title, close, children, variant = "" }) {
+export function Panel({ title, close, children, variant = "", headerAction }) {
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -26,7 +26,7 @@ export function Panel({ title, close, children, variant = "" }) {
       const r = ref.current.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
     }}>
-    <div className="bar"><h2>{title}</h2><IconButton label="إغلاق" icon={X} className="white push" onClick={close}/></div>
+    <div className="bar"><h2>{title}</h2>{headerAction}<IconButton label="إغلاق" icon={X} className="white push" onClick={close}/></div>
     {children}
   </dialog>;
 }
@@ -67,6 +67,7 @@ export function WorkspaceShell({ role, tabs, activeTab, navigateTab, links, sign
   return <div className="ss-v2">
     {menu ? <Panel title="القائمة" variant="rail" close={() => setMenu(false)}>{rail}</Panel> : rail}
     <header className="wrap">
+      <HelpLink role={role} />
       <IconButton icon={Menu} label="القائمة" className="mini" onClick={() => setMenu(true)}/>
       <div className="flex crumb"><span className="dim">شي ستور</span><ChevronLeft/><b>{sections[activeTab][0]}</b></div>
       <label className="search flex push"><Search/><input ref={input} type="search" aria-label={hint} placeholder={hint} value={search} onChange={e => setSearch(e.target.value)}/><kbd>/</kbd></label>
@@ -79,7 +80,7 @@ export function OrderPicker({ open, onClose, groupedOrders, ordersLoading, order
   onCreateOrder, onCreateInstantPickup, onCleanupImages, cleaningImages, onRenameOrder, onDeleteOrder, statusLabel }) {
   if (!open) return null;
   const action = fn => () => { onClose(); fn(); };
-  return <div className="ss-v2"><Panel title="الطلبيات" variant="drawer" close={onClose}>
+  return <div className="ss-v2"><Panel title="الطلبيات" variant="drawer" close={onClose} headerAction={isRahaf && <HelpLink role="rahaf" />}>
     {isRahaf && <>
       <div className="flex"><button className="mainbtn" onClick={action(onCreateOrder)}><Plus/>طلب جديد</button>
         <button className="white" onClick={action(onCreateInstantPickup)}><Bolt/>إضافة مستلم فوري</button></div>
@@ -99,3 +100,4 @@ export function OrderPicker({ open, onClose, groupedOrders, ordersLoading, order
         </section>)}
   </Panel></div>;
 }
+import HelpLink from "../common/HelpLink";

@@ -1,3 +1,4 @@
+import HelpLink from "../../common/HelpLink";
 import { previewRoute } from "../../../lib/previewRoute";
 import FinanceActions from "./FinanceActions";
 import { useState } from "react";
@@ -68,7 +69,7 @@ export default function FinanceWorkspace({ redesign = false, embedded = false })
   const actions = ACTIONS.map(action => ({...action, href:previewRoute(action.href,location.search)}));
   return <Frame title="المالية" activePage="finance" role={profile.role} embedded={embedded}>
     <div className={`fw-workspace ${redesign ? "fw-preview" : ""} ${embedded ? "fw-embedded" : ""}`} dir="rtl">
-    {!redesign && !embedded ? <header className="fw-site-header"><div className="fw-site-brand"><SheStoreLogo className="fw-logo" imageClassName="fw-logo-image" /><strong>شي ستور</strong></div><nav aria-label="القائمة الرئيسية"><a href={previewRoute("#/orders",location.search)}>الطلبيات</a><a href={previewRoute("#/pickup-dashboard",location.search)}>نقاط الاستلام</a><a href="#/finance?workspace=1" aria-current="page">المالية</a></nav><a className="fw-legacy-link" href="#/finance?legacy=1">المالية الحالية</a></header> : null}
+    {!redesign && !embedded ? <header className="fw-site-header"><div className="fw-site-brand"><SheStoreLogo className="fw-logo" imageClassName="fw-logo-image" /><strong>شي ستور</strong></div><HelpLink role={profile.role}/><nav aria-label="القائمة الرئيسية"><a href={previewRoute("#/orders",location.search)}>الطلبيات</a><a href={previewRoute("#/pickup-dashboard",location.search)}>نقاط الاستلام</a><a href="#/finance?workspace=1" aria-current="page">المالية</a></nav><a className="fw-legacy-link" href="#/finance?legacy=1">المالية الحالية</a></header> : null}
     <Content className="fw-main">
       <Heading className="fw-heading"><div>{redesign && <span className="m5-label">آخر تحديث</span>}{!redesign && <><div className="fw-heading-eyebrow">شي ستور <span>معاينة</span></div><h1>المساحة المالية</h1></>}</div><div className="fw-heading-meta"><span>{data ? `آخر تحديث ${formatDateTime(data.snapshotAt)}` : ""}</span>{redesign && <button className="m5-quick" aria-expanded={actionsOpen} onClick={()=>setActionsOpen(!actionsOpen)}><Plus size={18}/>عمليات مالية</button>}{redesign && <a className="m5-original" href="#/finance?legacy=1">المالية الحالية</a>}<button className="fw-icon-button" disabled={loading} onClick={refresh} aria-label="تحديث البيانات المالية" title="تحديث"><RefreshCw size={18} className={loading ? "fw-spin" : ""} /></button></div></Heading>
       <nav className="fw-tabs" aria-label="أقسام المالية">{TABS.map(({ id, label, icon: Icon }) => <button key={id} aria-current={activeTab === id ? "page" : undefined} onClick={event => {

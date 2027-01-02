@@ -838,6 +838,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
         {error ? <div className="homepickup-error" role="alert">{error}</div> : null}
         {!embedded ? (
           <div className="homepickup-topbar">
+      <HelpLink role={profile.role} />
             <div className="topbar-brand-with-logo">
               <SheStoreLogo className="topbar-logo-link" imageClassName="topbar-logo-img" />
               <div className="homepickup-brand">
@@ -1387,3 +1388,4 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
     </div>
   );
 }
+import HelpLink from "../components/common/HelpLink";

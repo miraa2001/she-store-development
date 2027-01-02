@@ -616,6 +616,7 @@ export default function PickupPointPage({ embedded = false, locationId = "tulkar
         {error ? <div className="pickuppoint-error" role="alert">{error}</div> : null}
         {!embedded ? (
           <div className="pickuppoint-topbar">
+      <HelpLink role={profile.role} />
             <div className="topbar-brand-with-logo">
               <SheStoreLogo className="topbar-logo-link" imageClassName="topbar-logo-img" />
               <div className="pickuppoint-brand">
@@ -1203,3 +1204,4 @@ export default function PickupPointPage({ embedded = false, locationId = "tulkar
     </div>
   );
 }
+import HelpLink from "../components/common/HelpLink";

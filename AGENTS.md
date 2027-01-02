@@ -1,5 +1,7 @@
 # Project Working Rules
 
+Update relevant Help Center guides in src/pages/helpArticles.js whenever user-facing functionality changes. Verify labels, permissions, links and restrictions against the implementation.
+
 ## TOKEN EFFICIENCY
 
 - Reuse established project knowledge and previous findings.

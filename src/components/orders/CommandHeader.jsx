@@ -1,3 +1,4 @@
+import HelpLink from "../common/HelpLink";
 import { useEffect, useState } from "react";
 import SheStoreLogo from "../common/SheStoreLogo";
 
@@ -84,6 +85,7 @@ export default function CommandHeader({
   if (isMobile) {
     return (
       <header className="command-header command-header-mobile">
+        {isRahaf && <HelpLink role="rahaf" />}
         <div className="command-logo-row">
           <SheStoreLogo className="she-store-logo-link command-logo-link" imageClassName="she-store-logo-img command-logo-img" />
         </div>
@@ -148,6 +150,7 @@ export default function CommandHeader({
   if (isTablet) {
     return (
       <header className="command-header command-header-tablet">
+        {isRahaf && <HelpLink role="rahaf" />}
         <div className="command-logo-row">
           <SheStoreLogo className="she-store-logo-link command-logo-link" imageClassName="she-store-logo-img command-logo-img" />
         </div>
@@ -191,6 +194,7 @@ export default function CommandHeader({
 
   return (
     <header className="command-header">
+        {isRahaf && <HelpLink role="rahaf" />}
       <div className="command-logo-row">
         <SheStoreLogo className="she-store-logo-link command-logo-link" imageClassName="she-store-logo-img command-logo-img" />
       </div>

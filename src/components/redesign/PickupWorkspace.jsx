@@ -49,6 +49,7 @@ export function PickupFrame({ activePage, role, title, tabs=[], current, change,
     {menu?<Panel title="القائمة" variant="rail" close={()=>setMenu(false)}>{rail}</Panel>:rail}
     <header className="wrap"><IconButton icon={Menu} label="القائمة" className="mini" onClick={()=>setMenu(true)}/>
       <div className="flex crumb"><span className="dim">شي ستور</span><ChevronLeft/><b>{title}</b></div>
+      <HelpLink role={role} />
     </header>
     <div className="wrap"><main>
       <div className="ops-line"><h1>{title}</h1>
@@ -222,3 +223,4 @@ export function CollectionsWorkspace({ methods,total,overall,selected,picker,tra
     </Group>)}
   </>
 }
+import HelpLink from "../common/HelpLink";

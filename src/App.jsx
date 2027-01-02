@@ -3,6 +3,7 @@ import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-rou
 import SessionTimeoutGuard from "./components/SessionTimeoutGuard";
 import { lazy, Suspense } from "react";
 import SessionLoader from "./components/common/SessionLoader";
+const HelpPage = lazy(() => import("./pages/HelpPage"));
 const OrdersPage = lazy(() => import("./pages/OrdersPage"));
 const PickupDashboardPage = lazy(() => import("./pages/PickupDashboardPage"));
 const FinancePage = lazy(() => import("./pages/FinancePage"));
@@ -120,6 +121,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<WelcomeEntryPage />} />
         <Route path="/migration" element={<Dashboard />} />
+        <Route path="/help/:article?" element={<HelpPage />} />
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/pickup-dashboard" element={<PickupDashboardPage />} />
         <Route path="/finance" element={<FinancePage />} />

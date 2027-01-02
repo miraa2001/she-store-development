@@ -479,6 +479,7 @@ function LegacyFinancePage({ embedded = false, initialTab = "ledger" }) {
       <div className="finance-wrap">
         {!embedded ? (
           <div className="finance-topbar">
+      <HelpLink role={profile.role} />
             <div className="topbar-brand-with-logo">
               <SheStoreLogo className="topbar-logo-link" imageClassName="topbar-logo-img" />
               <div className="finance-brand">
@@ -862,3 +863,4 @@ function LegacyFinancePage({ embedded = false, initialTab = "ledger" }) {
     </div>
   );
 }
+import HelpLink from "../components/common/HelpLink";

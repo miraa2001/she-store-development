@@ -368,6 +368,7 @@ export default function CollectionsPage({ embedded = false }) {
       <div className="collections-wrap">
         {!embedded ? (
           <div className="collections-topbar">
+      <HelpLink role={profile.role} />
             <div className="topbar-brand-with-logo">
               <SheStoreLogo className="topbar-logo-link" imageClassName="topbar-logo-img" />
               <div className="collections-brand">
@@ -623,3 +624,4 @@ export default function CollectionsPage({ embedded = false }) {
     </div>
   );
 }
+import HelpLink from "../components/common/HelpLink";
