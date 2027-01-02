@@ -1,4 +1,8 @@
 .ss-v2 .fw-preview { --fw-brand:var(--p); --fw-line:var(--b); --fw-ink:var(--ink); --fw-muted:var(--dim); color:var(--ink); background:transparent; min-height:auto; font:14px/1.7 SheAlexandria,Tahoma,sans-serif }
+.fw-workspace .personal-members {display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 20px;align-items:center}
+.fw-workspace .personal-members button {display:flex;align-items:center;justify-content:space-between;gap:14px;flex:1 1 155px;background:white;color:var(--fw-brand);border:1px solid var(--fw-line);padding:12px;border-radius:8px}
+.fw-workspace .personal-members button[aria-pressed=true] {border-color:var(--fw-brand);background:#faf3fa}
+.fw-workspace .personal-members button.small-history,.fw-workspace button.small-history {flex:0 0 auto;font-size:12px;color:var(--fw-brand);background:transparent;border:1px solid var(--fw-line);padding:6px 10px;border-radius:6px}
 .ss-v2 .fw-preview .fw-main { padding:0 0 72px; max-width:none }
 .ss-v2.ss-ops:has(.fw-preview) .ops-line:has(>h1) { margin-bottom:0; min-height:40px; width:fit-content }
 .ss-v2.ss-ops:has(.fw-preview) .fw-heading { margin-top:-40px; min-height:40px; margin-bottom:10px; padding-inline-start:105px }

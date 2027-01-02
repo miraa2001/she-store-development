@@ -61,7 +61,9 @@ export default function FinanceOverview({ openAction, data, changeTab, openParty
       <section className="fw-section">
         <div className="fw-section-heading"><h2>الأرباح المتراكمة</h2><button onClick={()=>changeTab("profits")}>التفاصيل</button></div>
         {PROFIT_PARTIES.map(({value,label})=>{
-          const balance=data.balances.find(row=>row.party===value);
+          const balance=value==="home" && data.members?.length
+            ? {balance:data.members.reduce((sum,m)=>sum+Math.round(Number(m.balance)*100),0)/100}
+            : data.balances.find(row=>row.party===value);
           return <button className="m5-party" key={value} onClick={()=>openParty(value)}>
             <span className={"fw-avatar fw-avatar-"+value}>{label[0]}</span>
             <strong>{label}</strong><Money value={balance.balance}/><ChevronLeft/>

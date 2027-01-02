@@ -308,7 +308,7 @@ export default function HomePickupPage({ embedded = false, pickupPoint = PICKUP_
       let purchasesQuery = sb
         .from("purchases")
         .select(
-          "id, order_id, customer_name, price, paid_price, picked_up, picked_up_at, picked_up_by_email, pickup_point, ready_for_pickup, ready_for_pickup_at, collected, purchase_images(storage_path), received_amount, remitted_amount, purchase_payments(id)"
+          "id, order_id, personal_owner, customer_name, price, paid_price, picked_up, picked_up_at, picked_up_by_email, pickup_point, ready_for_pickup, ready_for_pickup_at, collected, purchase_images(storage_path), received_amount, remitted_amount, purchase_payments(id)"
         )
         .eq("pickup_point", pickupPoint)
         .eq("ready_for_pickup", true)

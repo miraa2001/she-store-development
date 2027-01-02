@@ -31,12 +31,14 @@ function profitError(error) {
 }
 
 export async function fetchProfitData(offset = 0) {
-  const [balances, payouts] = await Promise.all([
+  const [balances, payouts, members] = await Promise.all([
     sb.rpc("get_profit_balances"),
     sb.from("profit_payouts").select("*")
       .order("created_at", { ascending: false }).order("id", { ascending: false })
-      .range(offset, offset + PROFIT_PAGE_SIZE)
+      .range(offset, offset + PROFIT_PAGE_SIZE),
+    sb.rpc("household_balances")
   ]);
+  if (members.error) throw profitError(members.error);
   if (balances.error) throw profitError(balances.error);
   if (payouts.error) throw profitError(payouts.error);
   const orders = [];
@@ -47,7 +49,7 @@ export async function fetchProfitData(offset = 0) {
     orders.push(...(data || []));
     if (!data || data.length < 500) break;
   }
-  return { balances: balances.data || [], orders, payouts: (payouts.data || []).slice(0, PROFIT_PAGE_SIZE), hasMore: (payouts.data || []).length > PROFIT_PAGE_SIZE };
+  return { members:members.data, balances: balances.data || [], orders, payouts: (payouts.data || []).slice(0, PROFIT_PAGE_SIZE), hasMore: (payouts.data || []).length > PROFIT_PAGE_SIZE };
 }
 
 export async function recordProfitPayout({ requestId, party, amount, deductHomeCash, homeRecipient = null, note = "" }) {

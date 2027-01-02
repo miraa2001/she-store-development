@@ -946,6 +946,8 @@ export default function OrdersPage() {
       orderId: purchase.order_id,
       purchaseCategories: normalizePurchaseCategories(purchase.purchase_categories),
       customerId: purchase.customer_id || "",
+      personalOwner: purchase.personal_owner || "",
+      personalLocked: !!(purchase.picked_up || purchase.collected || purchase.purchase_payments?.length),
       customerName: purchase.customer_name || "",
       qty: purchase.qty ?? 1,
       price: purchase.price ?? "",
@@ -1070,7 +1072,7 @@ export default function OrdersPage() {
     const price = Number(formState.price);
     const paidPrice = Number(formState.paidPrice);
 
-    if (!formState.customerId) {
+    if (!formState.customerId && !formState.personalOwner) {
       setFormError("اختاري الزبون.");
       return false;
     }
@@ -1111,7 +1113,8 @@ export default function OrdersPage() {
             order_id: formState.orderId || null,
             purchase_categories: normalizePurchaseCategories(formState.purchaseCategories),
             ...(!formState.orderId ? { ready_for_pickup: false, ready_for_pickup_at: null } : {}),
-            customer_id: formState.customerId,
+            personal_owner: formState.personalOwner || null,
+            customer_id: formState.personalOwner ? null : formState.customerId,
             customer_name: formState.customerName,
             qty,
             price,
@@ -1142,7 +1145,8 @@ export default function OrdersPage() {
           purchasePatch: {
             order_id: formState.orderId || null,
             purchase_categories: normalizePurchaseCategories(formState.purchaseCategories),
-            customer_id: formState.customerId,
+            personal_owner: formState.personalOwner || null,
+            customer_id: formState.personalOwner ? null : formState.customerId,
             customer_name: formState.customerName,
             qty,
             price,
@@ -1294,6 +1298,8 @@ export default function OrdersPage() {
     setOrderSettingsDialog({
       orderId: targetOrder.id,
       name: String(targetOrder.name || ""),
+      household: targetOrder.household,
+      personalTotals: targetOrder.personalTotals,
       homeProfitPercent: targetOrder.homeProfitPercent ?? "",
       miraProfitPercent: targetOrder.miraProfitPercent ?? "",
       rahafProfitPercent: targetOrder.rahafProfitPercent ?? "",
@@ -1363,6 +1369,8 @@ export default function OrdersPage() {
     setOrderSettingsDialogBusy(true);
     try {
       const nextValues = await updateOrderProfitSettings(orderSettingsDialog.orderId, {
+        household: orderSettingsDialog.household,
+        personalTotals: orderSettingsDialog.personalTotals,
         homeProfitPercent: orderSettingsDialog.homeProfitPercent,
         miraProfitPercent: orderSettingsDialog.miraProfitPercent,
         rahafProfitPercent: orderSettingsDialog.rahafProfitPercent,

@@ -1,4 +1,4 @@
-# She Store Project State
+# She Store Project State · Local: personal settlement and household accounts, migration 20270103000000 pending. Historical payouts read-only. See supabase/maintenance/personal-settlement.md.
 Owner confirmed 20270102000000_finance_events applied; never replay. Rahaf controls, UUID collections, reversals and inactive log boundary. 201 tests/build, 20 focused checks passed. See supabase/maintenance/finance-events.md.
 8B: redesign default; rollback via REDESIGN_DEFAULT=false in src/lib/previewRoute.js. Rahaf-only lazy #/help: update src/pages/helpArticles.js guides with every user-facing change and verify labels, role access and links.
 2027-01-02 release: lifecycle guards, Rahaf pickup entry/grouped locations, five Finance tabs and optional payout notes. Owner confirmed both 20270101 migrations already applied in production; do not reapply. All 47 orders, six financial fingerprints and trigger states preserved. 200 regression tests and build passed; final zero-postage case passed separately.

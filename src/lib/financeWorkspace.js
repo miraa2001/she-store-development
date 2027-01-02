@@ -30,6 +30,8 @@ export async function fetchFinanceWorkspace(client = sb) {
   if (balanceResult.error) throw balanceResult.error;
   if (cashResult.error) throw cashResult.error;
   if (!cashResult.data) throw new Error("تعذر تأكيد تتبع مصاري البيت.");
+  const [members, personal] = await Promise.all([client.rpc("household_balances"),readFinanceTable(client,"personal_settlements")]);
+  if(members.error) throw members.error;
   const recordedCash = cents(cashResult.data.balance) / 100;
   if (recordedCash !== moneySum(cash, "amount")) throw new Error("تغيّرت سجلات مصاري البيت أثناء القراءة. أعيدي التحديث لتأكيد الأرصدة.");
   if (!Array.isArray(balanceResult.data) || balanceResult.data.length !== 3) throw new Error("تعذر تأكيد أرصدة الأرباح.");
@@ -40,7 +42,7 @@ export async function fetchFinanceWorkspace(client = sb) {
     cents(row[`${party}_profit`]); cents(row[`${party}_deduction`]);
   }
   const positions = buildPaymentPositions(purchases, instant, orders);
-  return { events, orders: buildOrderProfitability(orders, purchases, accruals), positions,
+  return { members:members.data,personal,events, orders: buildOrderProfitability(orders, purchases, accruals), positions,
     timeline: buildCashTimeline(cash).map(row => {
       if (row.kind !== "profit_payout") return row;
       const payout = payouts.find(item => item.cash_transaction_id === row.id);

@@ -60,20 +60,37 @@ export function Shares({ order, fields, net }) {
 }
 
 export function DistributionFields({ fields, change, busy, submit, order }) {
+  const members={reem:"ريم",rawand:"روند",mama:"ماما"};
+  const auto=fields.personalTotals || {};
+  const home=fields.household;
+  const homeSum=home && Object.keys(members).reduce((s,k)=>s+Number(home[k]?.manual||0)+Number(auto[k]||0),0);
   const total = parties.reduce((sum,key)=>sum+Number(fields[key+"ProfitPercent"] || 0),0);
   return <form onSubmit={e=>{e.preventDefault();submit();}}>
     <fieldset disabled={busy}>
       {parties.map((key,i)=><div key={key} className="fa-pair">
-        {["ProfitPercent","ProfitDeduction"].map((suffix,j)=><label key={suffix}>
+        {["ProfitPercent","ProfitDeduction"].map((suffix,j)=>j && home && key==="home" ? <strong key={suffix}>مخصومات البيت {formatILS(homeSum)} ₪</strong> : <label key={suffix}>
           {j ? "مخصومات" : "نسبة"} {names[i]} {j ? "(₪)" : "(%)"}
           <input type="number" min="0" max={j?undefined:100} step="0.01" inputMode="decimal"
-            value={fields[key+suffix]} onChange={e=>change(key+suffix,e.target.value)} />
+            value={j && auto[key] ? Math.round((Number(fields[key+suffix])-Number(auto[key]))*100)/100:fields[key+suffix]}
+            onChange={e=>change(key+suffix,j && auto[key]?Math.round((Number(e.target.value)+Number(auto[key]))*100)/100:e.target.value)} />
+          {!!j && <small>يدوي · شخصي {auto[key]||0} · المجموع {fields[key+suffix]} ₪</small>}
         </label>)}
       </div>)}
+      {home && <fieldset><legend>توزيع البيت من إجمالي ربح الطلبية</legend>
+        {Object.entries(members).map(([k,name])=><div key={k} className="fa-pair">
+          {["pct","manual"].map(field=><label key={field}>{name} · {field==="pct"?"نسبة (%)":"مخصومات يدوية (₪)"}
+            <input type="number" step="0.01" min="0" required max={field==="pct"?100:undefined}
+              value={home[k]?.[field]??(field==="pct"?"":0)}
+              onChange={e=>change("household",{...home,[k]:{...home[k],[field]:e.target.value}})}/>
+            {field==="manual"&&<small>شخصي {auto[k]||0} · المجموع {formatILS(Number(auto[k]||0)+Number(home[k]?.manual||0))} ₪</small>}
+          </label>)}
+        </div>)}
+        <small>المجموع {formatILS(Object.keys(members).reduce((s,k)=>s+Number(home[k]?.pct||0),0))}% / {fields.homeProfitPercent}%</small>
+      </fieldset>}
       <label>التسويق (₪)<input type="number" min="0" step="0.01" value={fields.marketingFee} onChange={e=>change("marketingFee",e.target.value)}/></label>
     </fieldset>
     <div className="fa-impact">مجموع النسب <b>{formatILS(total)}% / 100%</b></div>
-    {order ? <Shares order={order} fields={fields}/> : <p>تُخصم رسوم التسويق قبل توزيع الربح، ثم تُخصم مخصومات كل طرف من حصته حتى لو أصبحت سالبة.</p>}
+    {order ? <Shares order={order} fields={home?{...fields,homeProfitDeduction:homeSum}:fields}/> : <p>تُخصم رسوم التسويق قبل توزيع الربح، ثم تُخصم مخصومات كل طرف من حصته حتى لو أصبحت سالبة.</p>}
     <button type="submit" disabled={busy}><Check size={17}/>{busy?"جاري الحفظ…":"حفظ التوزيع"}</button>
   </form>;
 }

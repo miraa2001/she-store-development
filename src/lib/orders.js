@@ -63,6 +63,8 @@ export function parseOptionalPrice(value) {
 
 export function getOrderProfitFields(order = {}) {
   return {
+    household: order.household ?? null,
+    personalTotals: order.personal_totals || {},
     totalProfit: parseOptionalPrice(order.total_profit),
     miraProfit: parseOptionalPrice(order.mira_profit),
     rahafProfit: parseOptionalPrice(order.rahaf_profit),
@@ -89,7 +91,8 @@ export async function selectOrdersWithOptionalProfitFields(selectClause, range =
       : query;
   };
 
-  let result = await buildQuery(fullSelect);
+  let result = await buildQuery(fullSelect + ", household, personal_totals");
+  if (["42703", "PGRST204"].includes(result.error?.code)) result = await buildQuery(fullSelect);
 
   if (["42703", "PGRST204"].includes(result.error?.code)) {
     result = await buildQuery(`${baseSelect}, ${profitSelect}`);
@@ -496,7 +499,25 @@ export async function updateOrderProfitSettings(orderId, input = {}) {
     }
     return Math.round(number * 100) / 100;
   };
+  const extras = {};
+  if (input.household != null) {
+    const totals=input.personalTotals || {};
+    const household={};
+    let pct=0, deduction=0;
+    for(const key of ["reem","rawand","mama"]){
+      const part=input.household[key];
+      if(part?.pct==null || part.pct==="") throw new Error("أدخلي نسب ريم وروند وماما");
+      household[key]={pct:moneyAmount(part.pct,"النسبة"), manual:moneyAmount(part.manual??0,"المخصومات")};
+      pct+=Math.round(household[key].pct*100);
+      deduction+=Math.round(household[key].manual*100)+Math.round(Number(totals[key]||0)*100);
+    }
+    if(pct!==percentages[0]) throw new Error("مجموع النسب لازم يساوي نسبة البيت");
+    extras.household=household;
+    extras.personal_totals=totals;
+    input={...input,homeProfitDeduction:deduction/100};
+  }
   const payload = {
+    ...extras,
     home_profit_percent: percentages[0] / 100,
     rahaf_profit_percent: percentages[1] / 100,
     mira_profit_percent: percentages[2] / 100,
@@ -510,7 +531,7 @@ export async function updateOrderProfitSettings(orderId, input = {}) {
     .from("orders")
     .update(payload)
     .eq("id", id)
-    .select("id, home_profit_percent, rahaf_profit_percent, mira_profit_percent, marketing_fee, home_profit_deduction, rahaf_profit_deduction, mira_profit_deduction")
+    .select((input.household != null ? "household,personal_totals," : "")+"id, home_profit_percent, rahaf_profit_percent, mira_profit_percent, marketing_fee, home_profit_deduction, rahaf_profit_deduction, mira_profit_deduction")
     .single();
 
   if (error) {

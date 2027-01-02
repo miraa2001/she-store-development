@@ -10,6 +10,7 @@ import { setBodyScrollLock } from "../../lib/bodyScrollLock";
 import PickupAnimatedCheckbox from "../common/PickupAnimatedCheckbox";
 import AbandonPurchasesDialog from "../orders/AbandonPurchasesDialog";
 import { canArchivePurchase } from "../../lib/abandonedPurchases";
+import PersonalReceipt from "./PersonalReceipt";
 import "./purchase-payments.css";
 
 export default function PurchasePaymentControl({ purchase, role, instant = false, onSaved, compact = false, preview = false, onBusy }) {
@@ -133,6 +134,9 @@ export default function PurchasePaymentControl({ purchase, role, instant = false
     setPartialPayment(true); setOpen(true);
   }
 
+  if(purchase.personal_owner) return role==="rahaf"
+    ? <PersonalReceipt purchase={purchase} onSaved={onSaved} onBusy={onBusy}/>
+    : <span>شخصي</span>;
   return <div className="purchase-payment-control" data-receipt={preview || undefined}>
     {!compact ? <PickupAnimatedCheckbox checked={purchase.picked_up} disabled={busy || (!canPay && (!canConfirmPickup || purchase.picked_up))}
       ariaLabel={`استلام ${purchase.customer_name}`} onChange={tickPickup} /> : null}

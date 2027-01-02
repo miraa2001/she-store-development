@@ -16,12 +16,23 @@ const partyName = (value) => PROFIT_PARTIES.find((party) => party.value === valu
 const kinds = { tracking_started: "بدء التتبع", receipt: "تحصيل", receipt_adjustment: "تعديل تحصيل", expense: "مصروف", expense_reversal: "عكس مصروف", profit_payout: "حركة أرباح", family_loan:"دين عائلي", family_return:"تسديد دين", family_reverse:"عكس حركة دين" };
 
 export function ProfitProfiles({ refresh, openAction, data, selected, onSelect, preview = false }) {
-  const balance = data.balances.find((row) => row.party === selected);
-  const payouts = data.payouts.filter((row) => row.party === selected).sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const deductions = selected ? moneySum(data.accruals, `${selected}_deduction`) : 0;
+  const members=data.members||[];
+  const home=data.balances.find(b=>b.party==="home");
+  const combined=Object.fromEntries(["earned","paid","balance"].map(k=>[k,moneySum(members,k)]));
+  const historical=Object.fromEntries(["earned","paid","balance"].map(k=>[k,Math.round((Number(home[k])-combined[k])*100)/100]));
+  const member=members.find(b=>b.party===selected);
+  const legacy=selected==="legacy";
+  const owner=member||legacy?"home":selected;
+  const balance=legacy?historical:member||(selected!=="home"&&data.balances.find(b=>b.party===selected));
+  const rows=data.accruals.filter(r=>owner!=="home"||(legacy?!r.household_accounts:r.household_accounts?.[selected]))
+    .map(r=>member?{...r,home_profit:r.household_accounts[selected].profit,home_deduction:r.household_accounts[selected].deduction}:r);
+  const history=(data.personal||[]).filter(r=>r.beneficiary===selected);
+  const label=legacy?"البيت السابق":HOME_PROFIT_RECIPIENTS.find(p=>p.value===selected)?.label||partyName(selected);
+  const payouts = data.payouts.filter((row) => row.party===owner && (owner!=="home" || (legacy?!row.individual_period:row.individual_period&&row.home_recipient===selected))).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const deductions = balance ? moneySum(rows, `${owner}_deduction`) : 0;
   return <>
     <div className="fw-profiles">{PROFIT_PARTIES.map((party) => {
-      const row = data.balances.find((item) => item.party === party.value);
+      const row = party.value==="home"?combined:data.balances.find((item) => item.party === party.value);
       return <button key={party.value} className={`fw-profile ${selected === party.value ? "selected" : ""}`} onClick={() => onSelect(party.value)} aria-pressed={selected === party.value}>
         <span className="fw-profile-name"><span className={`fw-avatar fw-avatar-${party.value}`}>{party.label.slice(0, 1)}</span>{party.label}<ChevronLeft size={18} /></span>
         <span className="fw-muted">الأرباح المتبقية</span><Money value={row.balance} />
@@ -29,11 +40,18 @@ export function ProfitProfiles({ refresh, openAction, data, selected, onSelect, 
         {preview && <span className="m5-person-action">عرض الملف المالي <ChevronLeft size={16}/></span>}
       </button>;
     })}</div>
+    {(selected==="home"||legacy||member)&&<div className="personal-members">
+      {HOME_PROFIT_RECIPIENTS.map(({value,label})=><button key={value} aria-pressed={value===selected} onClick={()=>onSelect(value)}>{label} <Money value={members.find(b=>b.party===value)?.balance??0}/></button>)}
+      <button className="small-history" onClick={()=>onSelect(legacy?"home":"legacy")}>{legacy?"رجوع":"البيت السابق"}</button>
+    </div>}
     {balance ? <section className="fw-section">
-      <div className="fw-section-heading"><h2>الملف المالي · {partyName(selected)}</h2><a className="fw-command" href={previewRoute("#/finance?tab=profits",hashSearch())} onClick={e=>{if(preview){e.preventDefault();openAction("payout",{party:selected});}}}><Banknote size={17} />تسليم أرباح</a></div>
+      <div className="fw-section-heading"><h2>الملف المالي · {label}</h2>{!legacy&&<a className="fw-command" href={previewRoute("#/finance?tab=profits",hashSearch())} onClick={e=>{if(preview){e.preventDefault();openAction("payout",{party:owner,homeRecipient:member?.party});}}}><Banknote size={17} />تسليم أرباح</a>}</div>
       <dl className="fw-profile-stats"><div><dt>الأرباح قبل المخصومات</dt><dd><Money value={(Math.round(Number(balance.earned) * 100) + Math.round(deductions * 100)) / 100} /></dd></div><div><dt>المخصومات</dt><dd><Money value={deductions} /></dd></div><div><dt>تم تسليمه</dt><dd><Money value={balance.paid} /></dd></div><div><dt>المتبقي</dt><dd><Money value={balance.balance} /></dd></div></dl>
-      <h3>استحقاقات الطلبيات</h3><div className="fw-table-scroll"><table><thead><tr><th>الطلبية</th><th>الحصة بعد المخصومات</th><th>المخصومات</th></tr></thead><tbody>{data.accruals.map((row) => <tr key={row.order_id}><th scope="row">{row.order_name}</th><td><Money value={row[`${selected}_profit`]} /></td><td><Money value={row[`${selected}_deduction`]} /></td></tr>)}</tbody></table></div>
-      <h3>سجل التسليم</h3><div className="fw-table-scroll"><table><thead><tr><th>التاريخ</th><th>المستلم</th><th>المبلغ</th><th>من مصاري البيت</th><th>ملاحظة</th><th>التراجع</th></tr></thead><tbody>{payouts.map((row) => <tr key={row.id}><td>{formatDateTime(row.created_at)}</td><th scope="row">{HOME_PROFIT_RECIPIENTS.find((person) => person.value === row.home_recipient)?.label || partyName(row.party)}</th><td><Money value={row.amount} /></td><td>{row.deduct_home_cash ? "نعم" : "لا"}</td><td>{row.note || "غير مسجّلة"}</td><td>{data.events?.some(e=>e.kind==="payout"&&e.target_id===row.id)?"تم العكس":refresh&&<FinancialAction kind="payout" refresh={refresh} id={row.id} amount={row.deduct_home_cash?Number(row.amount):0} entitlement={Number(row.amount)}/>}</td></tr>)}</tbody></table>{!payouts.length ? <Empty /> : null}</div>
+      {!!history.length&&<details><summary>المشتريات الشخصية ({history.length})</summary>{history.map(h=><p key={h.id}>{formatDateTime(h.created_at)} · {data.orders.find(o=>o.id===h.order_id)?.order_name} · أرباح <Money value={h.profit}/> · نقدي <Money value={h.cash}/> · بنك <Money value={h.bank}/></p>)}</details>}
+      <h3>سجل التسليم</h3><div className="fw-table-scroll"><table><thead><tr><th>التاريخ</th><th>المستلم</th><th>المبلغ</th><th>من مصاري البيت</th><th>ملاحظة</th><th>التراجع</th></tr></thead><tbody>{payouts.map((row) => <tr key={row.id}><td>{formatDateTime(row.created_at)}</td><th scope="row">{HOME_PROFIT_RECIPIENTS.find((person) => person.value === row.home_recipient)?.label || partyName(row.party)}</th><td><Money value={row.amount} /></td><td>{row.deduct_home_cash ? "نعم" : "لا"}</td><td>{row.note || "غير مسجّلة"}</td><td>{data.events?.some(e=>e.kind==="payout"&&e.target_id===row.id)?"تم العكس":!row.individual_period?"سابق":refresh&&<FinancialAction kind="payout" refresh={refresh} id={row.id} amount={row.deduct_home_cash?Number(row.amount):0} entitlement={Number(row.amount)}/>}</td></tr>)}</tbody></table>{!payouts.length ? <Empty /> : null}</div>
+      <h3>أرباح الطلبيات</h3><div className="fw-table-scroll"><table><thead><tr><th>الطلبية</th><th>الحصة بعد المخصومات</th><th>المخصومات</th></tr></thead><tbody>
+        {rows.filter(r=>Number(r.distributable_profit)>0).sort((a,b)=>data.orders.findIndex(o=>o.id===a.order_id)-data.orders.findIndex(o=>o.id===b.order_id)).map(row=><tr key={row.order_id}><th>{row.order_name}</th><td><Money value={row[owner+"_profit"]}/></td><td><Money value={row[owner+"_deduction"]}/></td></tr>)}
+      </tbody></table></div>
     </section> : null}
   </>;
 }
@@ -100,7 +118,7 @@ export function FinancialTimeline({ refresh, receiptsOnly=false, openAction, dat
   const visible = compact ? rows.slice(0, preview ? 3 : 4) : rows;
   let previousDate = "";
   return <section className="fw-section"><div className="fw-section-heading"><h2>{compact ? "آخر الحركات" : receiptsOnly?"إيصالات التحصيل":past?"السجل السابق":"السجل المالي"}</h2>{compact ? <a href={previewRoute("#/finance?view=timeline",hashSearch())}>كل الحركات<ChevronLeft size={16} /></a> : null}</div>
-    {!compact && <div className="fa-tools">{activation?<button className="fw-command" onClick={()=>setPast(!past)}>{past?"السجل المالي":"السجل السابق"}</button>:!receiptsOnly&&refresh&&<FinancialAction kind="activation" refresh={refresh}/>}</div>}
+    {!compact && <div className="fa-tools">{activation?<button className="small-history" onClick={()=>setPast(!past)}>{past?"السجل المالي":"السجل السابق"}</button>:!receiptsOnly&&refresh&&<FinancialAction kind="activation" refresh={refresh}/>}</div>}
     {!compact && !receiptsOnly && events.filter(e=>e.target_id&&inPeriod(e)).map(e=><details key={e.id}><summary>{e.reason} · {formatDateTime(e.created_at)} · <Money value={e.amount} signed/></summary>
       <p>{e.actor_email} · قبل {e.cash_before} ₪ · بعد {e.cash_after} ₪ · {e.target_id}</p></details>)}
     {!compact ? <div className="fw-filters">{preview && <label>بحث في السجل<input type="search" placeholder="زبون أو طلبية أو ملاحظة" value={term} onChange={e=>setTerm(e.target.value)}/></label>}<label>نوع العملية<select value={kind} onChange={(event) => setKind(event.target.value)}><option value="">الكل</option>{Object.entries(kinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label>من<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label><label>إلى<input type="date" value={to} min={from} onChange={(event) => setTo(event.target.value)} /></label></div> : null}

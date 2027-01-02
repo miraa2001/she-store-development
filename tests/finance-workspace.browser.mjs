@@ -12,6 +12,7 @@ const mode = process.env.FINANCE_PREVIEW || "workspace";
 const url = base + "/#/finance?" + mode + "=1";
 const fixtures = {
   finance_events: [],
+  personal_settlements: [],
   orders: [{ id: "o1", order_name: "rahafshein36@outlook.com", order_date: "2026-11-27", created_at: "2026-12-17T12:00:00Z", home_profit_percent: 35, rahaf_profit_percent: 30, mira_profit_percent: 35, home_profit_deduction: 13, rahaf_profit_deduction: 0, mira_profit_deduction: 223, spent_amount: 250, postal_fee: 15, misc_deduction: 3, marketing_fee: 2, shein_type: "normal", order_type: "shein" }],
   purchases: [
     { id: "p1", order_id: "o1", customer_name: "تالا موسى", price: 500, paid_price: 450, received_amount: 150, remitted_amount: 100, pickup_point: "من البيت", picked_up: true, picked_up_at: "2026-12-17T09:00:00Z", collected: false },
@@ -49,6 +50,7 @@ async function createPage(email = "rahaf@she-store.com", role = "admin") {
     else if (path === "/rest/v1/user_roles") body = { role };
     else if (path === "/rest/v1/rpc/get_home_cash_activity_view") body = fixtures.home_cash_transactions;
     else if (path === "/rest/v1/rpc/get_profit_balances") { financeReads++; body = balances; }
+    else if (path === "/rest/v1/rpc/household_balances") body=["reem","rawand","mama"].map(party=>({party,earned:0,paid:0,balance:0}));
     else if (path === "/rest/v1/rpc/get_home_cash_summary") { financeReads++; body = { balance: -200 }; }
     else if (request.method() === "GET" && fixtures[path.split("/").pop()]) { financeReads++; body = fixtures[path.split("/").pop()]; }
     else { mutations++; return route.abort(); }

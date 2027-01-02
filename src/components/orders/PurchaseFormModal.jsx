@@ -119,6 +119,16 @@ export default function PurchaseFormModal({
           </div>
         </fieldset>
       ) : null}
+      <label className="customer-field-full">مشترى شخصي
+        <select disabled={formSaving || formState.personalLocked} value={formState.personalOwner || ""}
+          onChange={e=>onUpdateForm({personalOwner:e.target.value,customerId:"",
+            customerName:e.target.value?e.target.selectedOptions[0].text:"",pickupPoint:"من البيت"})}>
+          <option value="" disabled={!isAddMode && !!formState.personalOwner}>زبون عادي</option>
+          <option value="mira">ميرا</option><option value="rahaf">رهف</option>
+          <option value="reem">ريم</option><option value="rawand">روند</option><option value="mama">ماما</option>
+        </select>
+      </label>
+      {!formState.personalOwner && (<>
       <label className="customer-field-full">
         <span>{preview ? <><Search size={15}/> اسم الزبون</> : "اسم الزبون (بحث)"}</span>
         <input
@@ -211,7 +221,7 @@ export default function PurchaseFormModal({
           ))}
         </select>
       </label>
-
+      </>)}
       <label>
         <span>عدد القطع</span>
         <input
@@ -260,7 +270,7 @@ export default function PurchaseFormModal({
         <select
           value={formState.pickupPoint}
           onChange={(event) => onUpdateForm({ pickupPoint: event.target.value })}
-          disabled={formSaving}
+          disabled={formSaving || !!formState.personalOwner}
         >
           <option value="">اختاري مكان الاستلام</option>
           {pickupOptions.map((option) => (

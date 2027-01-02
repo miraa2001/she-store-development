@@ -15,7 +15,7 @@ export default function ProfitDistributionPanel({ orders = [], lock, action, onD
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ party: action?.party || "home", homeRecipient: "", amount: "", deductHomeCash: "" });
+  const [form, setForm] = useState({ party: action?.party || "home", homeRecipient: action?.homeRecipient || "", amount: "", deductHomeCash: "" });
   const [revision, setRevision] = useState(0);
   const [offset, setOffset] = useState(0);
   const [search, setSearch] = useState("");
@@ -32,7 +32,7 @@ export default function ProfitDistributionPanel({ orders = [], lock, action, onD
   }, [offset, revision]);
 
   function reload() { setOffset(0); setRevision((value) => value + 1); }
-  const selectedBalance = data?.balances.find((item) => item.party === form.party);
+  const selectedBalance = form.party==="home" ? data?.members?.find(item=>item.party===form.homeRecipient) : data?.balances.find((item) => item.party === form.party);
 
   function change(field, value) {
     // A failed request retains its payload for a safe retry after a lost response.
@@ -76,7 +76,7 @@ export default function ProfitDistributionPanel({ orders = [], lock, action, onD
       return [order.id, { date: Number.isFinite(date) ? date : created, created }];
     }));
     return (data?.orders || [])
-      .filter((order) => dates.has(order.order_id) && order.order_name.toLowerCase().includes(search.trim().toLowerCase()))
+      .filter((order) => Number(order.distributable_profit)>0 && dates.has(order.order_id) && order.order_name.toLowerCase().includes(search.trim().toLowerCase()))
       .sort((a, b) => {
         const left = dates.get(a.order_id);
         const right = dates.get(b.order_id);

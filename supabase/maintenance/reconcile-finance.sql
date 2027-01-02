@@ -56,7 +56,9 @@ select jsonb_build_object(
  or paid>agreed or sent>paid or (collected and (not picked_up or sent<>paid or paid<>agreed))),
  'legacy_unknown',(select count(*) from recognition where legacy and cash_transaction_id is null),
  'excluded_receipts',(select count(*) from public.home_cash_receipts where excluded_before_start),
- 'cash_link_review',(select jsonb_agg(id) from recognition where not legacy and
+ 'personal_noncash_review',(select jsonb_agg(id) from recognition where to_jsonb(recognition)->>'personal_method' in ('bank','profit')
+   and (cash_transaction_id is not null or cash_recognized_amount<>0 or remitted_at is null)),
+ 'cash_link_review',(select jsonb_agg(id) from recognition where not legacy and coalesce(to_jsonb(recognition)->>'personal_method','cash')='cash' and
  ((remitted_at is not null and (posted is distinct from amount or cash_recognized_amount<>amount))
  or (cancelled_at is not null and cash_recognized_amount>0 and compensated is distinct from -cash_recognized_amount))),
  'duplicate_cash_links',(select count(*) from (select cash_transaction_id from recognition where cash_transaction_id is not null group by 1 having count(*)>1)d),
